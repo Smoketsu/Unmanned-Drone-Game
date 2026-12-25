@@ -550,7 +550,7 @@ def main(script, folder, name, budget, size, kind):
                       np.ones((size, size), np.float32)])
     finish(body, save(maps["Colour"], folder / f"{name}-Colour.png", False),
            save(maps["Normal"], folder / f"{name}-Normal.png", True),
-           save(mask, folder / f"{name}-Mask.png", True),
+           save(mask, folder / f"{name}-Orm.png", True),
            save(maps["Glow"], folder / f"{name}-Glow.png", False))
     # Blender's glTF export turns -Y, Astra's front, into +Z. The game wants -Z, so everything is turned round first.
     middle = (low.z + high.z) / 2 if kind == "flyer" else 0  # height that becomes the origin
