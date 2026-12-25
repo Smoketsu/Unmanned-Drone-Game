@@ -108,6 +108,13 @@ func _ready() -> void:
 	Input.action_release("move_forward")
 	Input.action_release("boost")
 	check(drone.health < 100.0 and drone.health > 0.0, "a hard crash costs hull (left: %.0f)" % drone.health)
+	# hurt: hull left right after a hit.
+	drone.take_damage(5.0)
+	var hurt: float = drone.health
+	await steps(int(drone.repair_delay * 60.0) - 30)
+	check(drone.health == hurt, "the hull waits before repairing itself")
+	await steps(90)
+	check(drone.health > hurt and drone.health <= drone.max_health, "the hull repairs itself after a while")
 	drone.take_damage(1000.0)
 	check(result == "lost" and not drone.active, "losing the hull ends the mission")
 	result = ""

@@ -52,8 +52,8 @@ func _process(_delta: float) -> void:
 	# player: the drone, or null between missions.
 	var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
 	if player and $Motor.playing:
-		# effort: 0 when hovering, 1 at 40 metres per second or more.
-		var effort: float = clampf(player.velocity.length() / 40.0, 0.0, 1.0)
+		# effort: 0 when hovering, 1 at full boost, 70 metres per second.
+		var effort: float = clampf(player.velocity.length() / 70.0, 0.0, 1.0)
 		$Motor.pitch_scale = lerpf(0.8, 1.7, effort) * time_pitch
 		$Motor.volume_db = lerpf(-20.0, -12.0, effort)
 

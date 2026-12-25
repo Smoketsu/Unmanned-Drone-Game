@@ -14,8 +14,8 @@ extends Node3D
 @export var round_speed: float = 320.0
 ## Turning speed of the mount in radians per second.
 @export var turn_speed: float = 3.5
-## Largest error in degrees of a round fired on lock alone. At 20 m nearly all hit, at 80 m few do.
-@export var lock_spread: float = 3.0
+## Largest error in degrees of a round fired on lock alone. Near targets are hit nearly always, far ones less.
+@export var lock_spread: float = 2.0
 ## The same when the pilot also keeps the target near the crosshair.
 @export var aimed_spread: float = 0.4
 ## Degrees from the crosshair within which aimed_spread applies.

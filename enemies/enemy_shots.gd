@@ -5,6 +5,8 @@ extends MultiMeshInstance3D
 
 ## Most rounds in the air at once; further ones are not fired.
 const MAX_SHOTS: int = 256
+## Share of each enemy's damage that reaches the player: the game's difficulty knob. 1 is hard.
+const DAMAGE_SCALE: float = 0.6
 ## How far a round flies before it disappears, as a multiple of the shooter's fire_range.
 const REACH: float = 1.5
 ## Physics layers a round can hit: world (1) and player (2).
@@ -80,7 +82,7 @@ func add_shot(from: Vector3, shot_velocity: Vector3, shooter: Enemy) -> void:
 	var shot := Shot.new()
 	shot.position = from
 	shot.velocity = shot_velocity
-	shot.damage = shooter.damage
+	shot.damage = shooter.damage * DAMAGE_SCALE
 	shot.homing = shooter.homing
 	shot.blast_radius = shooter.blast_radius
 	shot.life = shooter.fire_range * REACH / shooter.shot_speed

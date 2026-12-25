@@ -13,17 +13,21 @@ signal died
 ## Hull points when undamaged.
 @export var max_health: float = 100.0
 ## Impact speed in m/s that the frame survives without damage.
-@export var safe_impact_speed: float = 10.0
+@export var safe_impact_speed: float = 16.0
 ## Hull points lost per m/s above safe_impact_speed.
-@export var impact_damage: float = 1.5
+@export var impact_damage: float = 0.7
+## Seconds without damage before the hull starts to repair itself.
+@export var repair_delay: float = 4.0
+## Hull points repaired per second after that.
+@export var repair_rate: float = 8.0
 
 @export_group("Assisted flight")
 ## Top speed in m/s without boost.
-@export var cruise_speed: float = 26.0
+@export var cruise_speed: float = 40.0
 ## Top speed in m/s with boost held.
-@export var boost_speed: float = 45.0
+@export var boost_speed: float = 70.0
 ## How quickly velocity follows the stick, per second. Lower drifts more.
-@export var response: float = 2.6
+@export var response: float = 3.5
 ## Largest cosmetic lean in radians when turning or strafing.
 @export var max_bank: float = 0.55
 
@@ -31,9 +35,9 @@ signal died
 ## Downward acceleration in m/s².
 @export var gravity: float = 9.8
 ## Full-throttle acceleration in m/s², gravity included.
-@export var acro_thrust: float = 34.0
+@export var acro_thrust: float = 50.0
 ## Extra acceleration in m/s² with boost held.
-@export var acro_boost: float = 18.0
+@export var acro_boost: float = 28.0
 ## Fraction of speed lost to air per second.
 @export var acro_drag: float = 0.55
 ## Upward camera tilt in radians, so level sight means forward flight.
@@ -58,6 +62,8 @@ const JAM_TWIST: float = 0.9
 
 ## Hull points left.
 var health: float = max_health
+## Seconds since the hull last took damage.
+var unhurt_time: float = 0.0
 ## True in acro mode.
 var acro: bool = false
 ## False once the mission is over: no input and no more damage.
@@ -102,6 +108,7 @@ func take_damage(amount: float) -> void:
 	if not active or amount <= 0.0:
 		return
 	health = maxf(health - amount, 0.0)
+	unhurt_time = 0.0
 	Events.player_health_changed.emit(health, max_health)
 	if health == 0.0:
 		died.emit()
@@ -123,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	flight_time += delta
 	# look_delta: real seconds since the last step, so bullet time does not slow aiming.
 	var look_delta: float = delta / Engine.time_scale
+	_repair(delta)
 	_update_jamming()
 	# look: radians to turn this step, x right and y up.
 	var look: Vector2 = Vector2(mouse_step.x, -mouse_step.y) * mouse_sensitivity
@@ -207,6 +215,15 @@ func _move_and_crash() -> void:
 	if impact > safe_impact_speed:
 		velocity = before.bounce(normal) * 0.4
 		take_damage((impact - safe_impact_speed) * impact_damage)
+
+
+## Mends the hull once the drone has stayed out of trouble for a while.
+## delta: seconds since the last physics step.
+func _repair(delta: float) -> void:
+	unhurt_time += delta
+	if active and health < max_health and unhurt_time >= repair_delay:
+		health = minf(health + repair_rate * delta, max_health)
+		Events.player_health_changed.emit(health, max_health)
 
 
 ## Reads the strongest jammer and reports changes.

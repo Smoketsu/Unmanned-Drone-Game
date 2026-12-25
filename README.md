@@ -78,6 +78,10 @@ No action may use Ctrl: Ctrl+W closes the browser tab.
 - The player's own explosions do not hurt the player.
 - An enemy is aimed at through its child named `Shape`; without one, at its origin.
 
+**Speed and difficulty**
+- The drone flies at 40 m/s and boosts to 70 m/s (`player/player.gd`).
+- `DAMAGE_SCALE` in `enemies/enemy_shots.gd` scales all enemy fire. The hull repairs itself after a few seconds without damage (`repair_delay`, `repair_rate` in `player/player.gd`).
+
 **Missions**
 - A mission is a scene with a `Node3D` root and a `Marker3D` child named `PlayerSpawn`, directly under the root. `core/main.gd` loads it and puts the player inside it.
 - The mission emits `Events.objective_changed` and, once, `Events.mission_ended(success, reason)`. The player emits a failed `mission_ended` itself when destroyed, so do not send a second one.
