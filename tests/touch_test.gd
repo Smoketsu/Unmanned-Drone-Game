@@ -73,6 +73,13 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	check(player.yaw < yaw - 0.1, "dragging the fire button right turns right")
+	# slow: middle of the bullet time button.
+	var slow: Vector2 = pad._spot(TouchControls.BUTTONS[4])
+	touch(2, slow, true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	touch(2, slow, false)
+	check(Engine.time_scale < 1.0, "SLOW starts bullet time")
 	touch(0, thumb, false)
 	check(not Input.is_action_pressed("move_forward") and not Input.is_action_pressed("boost"), "lifting the thumb stops")
 	check(Input.is_action_pressed("fire"), "the other thumb keeps firing")
@@ -95,7 +102,7 @@ func _ready() -> void:
 	# readouts: HUD parts that must stay clear of each other on a phone.
 	var readouts: Array[Rect2] = []
 	# part: one readout's node name.
-	for part: String in ["Signal", "Health", "HealthBar", "Objective", "Mode", "Ammo", "Speed", "Altitude"]:
+	for part: String in ["Signal", "Health", "HealthBar", "BulletTime", "BulletTimeBar", "Objective", "Mode", "Ammo", "Speed", "Altitude"]:
 		readouts.append(ui.hud.get_node(part).get_global_rect())
 	# a, b: two different readouts.
 	var clear: bool = true

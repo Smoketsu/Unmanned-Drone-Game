@@ -14,6 +14,7 @@ const TOUCH_3D_HEIGHT: float = 720.0
 const TOUCH_HELP: String = "LEFT THUMB   move, push far to boost
 RIGHT THUMB  drag to aim
 FIRE         hold, drag to aim as well
+SLOW         bullet time
 MODE         assisted or acro
 TILT AIM     turn the phone to aim"
 ## Asks Android for full screen and a sideways picture. iPhones support neither and skip it.
@@ -134,12 +135,15 @@ func _use_touch_layout() -> void:
 	$Root/Menu/Columns/Info/Controls.add_theme_font_size_override("font_size", 16)
 	# The bottom corners belong to the thumbs, so hull and ammo move to the top.
 	# readout: a HUD node that hangs from the bottom of the screen.
-	for readout: Control in [hud.get_node("Health"), hud.get_node("HealthBar"), hud.get_node("Ammo")]:
+	for readout: Control in [hud.get_node("Health"), hud.get_node("HealthBar"), hud.get_node("Ammo"),
+			hud.get_node("BulletTime"), hud.get_node("BulletTimeBar")]:
 		readout.anchor_top = 0.0
 		readout.anchor_bottom = 0.0
 	_place(hud.get_node("Signal"), 32, 16, 212, 44)
 	_place(hud.get_node("Health"), 32, 44, 212, 72)
 	_place(hud.get_node("HealthBar"), 32, 78, 212, 90)
+	_place(hud.get_node("BulletTime"), 32, 96, 212, 124)
+	_place(hud.get_node("BulletTimeBar"), 32, 128, 212, 138)
 	_place(hud.get_node("Mode"), -244, 26, -164, 54)
 	_place(hud.get_node("Ammo"), -260, 80, -20, 116)
 	hud.get_node("Ammo").add_theme_font_size_override("font_size", 28)

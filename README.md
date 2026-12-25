@@ -27,7 +27,7 @@ On a phone, held sideways:
 | Left thumb | Move. Push past the outer ring to boost. In acro: throttle and yaw |
 | Right thumb | Drag to aim. In acro: roll and pitch |
 | FIRE | Hold to fire, drag to aim at the same time |
-| UP / DOWN, LOAD, MODE, II | Climb / descend, reload, switch flight mode, pause |
+| UP / DOWN, LOAD, SLOW, MODE, II | Climb / descend, reload, bullet time, switch flight mode, pause |
 | TILT AIM (menu and pause screen) | Turns on gyro aiming, then changes its strength. Turning the phone turns the view |
 
 - The browser gives gyro data only over HTTPS, and iPhones ask for permission first. `ui/tilt_aim.gd` explains how.

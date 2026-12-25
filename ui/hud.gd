@@ -110,7 +110,9 @@ func _on_jamming(strength: float) -> void:
 func _on_bullet_time(charge: float, active: bool, ready: bool) -> void:
 	slowed = active
 	$BulletTimeBar.value = charge
-	$BulletTime.text = "TIME SLOWED" if active else ("BULLET TIME [E]" if ready else "RECHARGING")
+	# offer: what to show when it can be used; phones have no E key.
+	var offer: String = "BULLET TIME" if TouchControls.in_use else "BULLET TIME [E]"
+	$BulletTime.text = "TIME SLOWED" if active else (offer if ready else "RECHARGING")
 	# colour: violet while running, cyan when it can start, faded cyan when it cannot.
 	var colour: Color = VIOLET if active else (CYAN if ready else Color(CYAN, 0.45))
 	$BulletTime.add_theme_color_override("font_color", colour)
