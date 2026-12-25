@@ -5,11 +5,11 @@ shader_type spatial;
 // Position on the box in metres, measured from its centre.
 varying vec3 local_metres;
 // Face direction before rotation, used to pick which two axes windows use.
-varying vec3 local_normal;
+varying flat vec3 local_normal;
 // Different per box, so no two buildings light the same windows.
-varying float seed;
+varying flat float seed;
 // x: share of windows that are lit, 0 to 1. y: neon strength of the whole box.
-varying vec2 look;
+varying flat vec2 look;
 
 // p: any 3D point. Returns a repeatable random number from 0 to 1.
 float hash(vec3 p) {
