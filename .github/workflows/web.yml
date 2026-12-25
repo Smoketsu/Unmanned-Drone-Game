@@ -1,0 +1,79 @@
+# Tests the game, exports it for the web, and publishes main to GitHub Pages.
+name: Web build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Godot release to build with; must match the project's version.
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Keeps the editor and web templates between runs; the template download is 1.35 GB.
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          # base: folder of this release's official downloads.
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          # templates: where Godot looks for export templates.
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p ~/godot "$templates"
+          curl -fsSL --retry 3 -o editor.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q editor.zip -d ~/godot
+          mv ~/godot/Godot_v* ~/godot/godot
+          unzip -qj templates.tpz templates/version.txt 'templates/web_nothreads_*.zip' -d "$templates"
+          rm editor.zip templates.tpz
+
+      - name: Import assets
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Test
+        run: |
+          # scene: each test scene in tests/.
+          for scene in tests/*_test.tscn; do
+            timeout 180 ~/godot/godot --headless --path . "res://$scene"
+          done
+
+      - name: Export
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path . --export-release Web
+          test -s build/web/index.pck
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Never cancel a half-finished publish.
+    concurrency:
+      group: pages
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
