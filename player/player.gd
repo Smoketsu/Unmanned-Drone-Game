@@ -121,13 +121,15 @@ func _unhandled_input(event: InputEvent) -> void:
 ## delta: seconds since the last physics step.
 func _physics_process(delta: float) -> void:
 	flight_time += delta
+	# look_delta: real seconds since the last step, so bullet time does not slow aiming.
+	var look_delta: float = delta / Engine.time_scale
 	_update_jamming()
 	# look: radians to turn this step, x right and y up.
 	var look: Vector2 = Vector2(mouse_step.x, -mouse_step.y) * mouse_sensitivity
 	mouse_step = Vector2.ZERO
 	look += Vector2(
 		Input.get_axis("look_left", "look_right"),
-		Input.get_axis("look_down", "look_up")) * stick_rate * delta
+		Input.get_axis("look_down", "look_up")) * stick_rate * look_delta
 	# stick: x right, y up, z back, each -1 to 1.
 	var stick: Vector3 = Vector3(
 		Input.get_axis("move_left", "move_right"),
@@ -162,7 +164,7 @@ func _fly_assisted(look: Vector2, stick: Vector3, boosting: bool, delta: float) 
 	yaw = wrapf(yaw - look.x, -PI, PI)
 	pitch = clampf(pitch + look.y, -MAX_PITCH, MAX_PITCH)
 	# bank_target: lean into strafes and into turns.
-	var bank_target: float = clampf(-stick.x * 0.3 - look.x / delta * 0.12, -max_bank, max_bank)
+	var bank_target: float = clampf(-stick.x * 0.3 - look.x / delta * Engine.time_scale * 0.12, -max_bank, max_bank)
 	bank = lerpf(bank, bank_target, 1.0 - exp(-7.0 * delta))
 	basis = Basis.from_euler(Vector3(pitch, yaw, bank))
 	# aim: the view direction without the lean, so banking never pushes sideways.
@@ -178,7 +180,7 @@ func _fly_assisted(look: Vector2, stick: Vector3, boosting: bool, delta: float) 
 ## W and S are the throttle.
 func _fly_acro(look: Vector2, stick: Vector3, boosting: bool, delta: float) -> void:
 	basis = (basis
-			* Basis(Vector3.UP, -stick.x * stick_rate * delta)
+			* Basis(Vector3.UP, -stick.x * stick_rate * delta / Engine.time_scale)
 			* Basis(Vector3.RIGHT, look.y)
 			* Basis(Vector3.BACK, -look.x)).orthonormalized()
 	# throttle: -1 cuts the motors, 0 hovers when level, 1 is full power.
