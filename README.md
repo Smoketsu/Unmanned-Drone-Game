@@ -22,6 +22,7 @@ A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
 ## Build and test
 
 - Tests: `godot --headless --path . res://tests/flight_test.tscn`. It exits 0 when everything passes.
+- Sounds: `python3 audio/generate_sounds.py` makes every file in `audio/` from maths (needs numpy), so no outside sound licence applies. The font is Share Tech Mono, under the SIL Open Font License in `ui/share_tech_mono_LICENSE.txt`.
 - Web build: `mkdir -p build/web && godot --headless --path . --export-release Web`, then serve `build/web` over HTTP.
 - `.github/workflows/web.yml` does both for every pull request, and publishes `main` to GitHub Pages.
 
