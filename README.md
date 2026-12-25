@@ -14,6 +14,7 @@ Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
 | Space / C or Q | Up / down | Throttle up / cut |
 | Shift | Boost | Extra thrust |
 | Left click / R | Fire / reload | Fire / reload |
+| E or right click | Bullet time on / off | Bullet time on / off |
 | F | Switch to acro | Switch to assisted |
 | Esc or P | Pause | Pause |
 
@@ -41,6 +42,11 @@ A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
 **Talking between folders**
 - Use the signals in `core/events.gd`. Each one says who sends it.
 - The HUD can also read `velocity`, `global_position` and `global_basis` from the node in group `player`.
+
+**Bullet time**
+- `player/bullet_time.gd` sets `Engine.time_scale`, so anything that moves by `delta` slows down by itself, mission timers included.
+- Code that must keep real speed, such as aiming and HUD fades, divides `delta` by `Engine.time_scale`.
+- Numbers to tune (slowdown, drain, refill, charge needed) are at the top of that file.
 
 **Missions**
 - A mission is a scene with a `Node3D` root and a `Marker3D` child named `PlayerSpawn`, directly under the root. `core/main.gd` loads it and puts the player inside it.

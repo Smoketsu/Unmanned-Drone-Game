@@ -42,6 +42,9 @@ signal hit_confirmed(killed: bool)
 signal flight_mode_changed(acro: bool)
 ## strength: radio jamming at the player, 0.0 (clean) to 1.0 (signal lost).
 signal jamming_changed(strength: float)
+## charge: bullet time left, 0.0 to 1.0. active: true while time is slowed.
+## ready: true when there is enough charge to start it.
+signal bullet_time_changed(charge: float, active: bool, ready: bool)
 
 # --- Enemies ----------------------------------------------------------------
 
