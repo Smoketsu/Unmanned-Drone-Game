@@ -1,6 +1,6 @@
 # Models
 
-Made by Astra with `tools/astra`, all but `soldier_sniper`. That one is still a **stand-in**: a simple model that Astra's version will replace under the same file name.
+Made by Astra with `tools/astra`.
 Every `.glb` faces -Z, in metres. The two drones and the gun have their middle at the origin, everything else stands on it.
 
 | Model | Size (wide x tall x long, m) | What the game can use |
@@ -13,8 +13,7 @@ Every `.glb` faces -Z, in metres. The two drones and the gun have their middle a
 | `ruin_tower` | 14 x 40 x 14 | Closed below. Only the broken top floors are open |
 | `ruin_block` | 18 x 10 x 12 | A passage at ground level runs through it from front to back: x = -2.5 to 2.5, 3.5 m high |
 | `wreck` | 3.0 x 2.6 x 7.0 | |
-| `soldier_rifleman`, `soldier_gunner`, `soldier_rocketeer` | about 1.8 tall | 17 bones. Animations `idle`, `run` 0.625 s, `shoot` 0.375 s (one round), `death` 1.25 s. The feet match about 3.1 m/s |
-| `soldier_sniper` | about 1.8 tall | 14 bones. Animations `idle` 2 s, `run` 0.6 s, `shoot` 0.4 s (two rounds), `death` 1.2 s. The feet match about 3.3 m/s |
+| `soldier_rifleman`, `soldier_gunner`, `soldier_rocketeer`, `soldier_sniper` | about 1.8 tall | 17 bones. Animations `idle`, `run` 0.625 s, `shoot` 0.375 s (one round), `death` 1.25 s. The feet match about 3.1 m/s |
 
 `ruin_tower`, `ruin_block` and `wreck` have no collision shapes in the file. `levels/battlefield.gd` builds them from the
 model's own triangles, so keep each of these three under 5,000 triangles.
