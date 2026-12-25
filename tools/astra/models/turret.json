@@ -1,0 +1,17 @@
+{
+  "requests": [
+    "Automated anti-drone gun turret, 3.2 m tall overall. A heavy octagonal armoured pedestal with four splayed bolted feet stands on the ground, 2.4 m across. On it a moving part named Head turns about the vertical axis: make it one object called Move_Head with its object origin on the vertical centre line at z=1.7 m. The head has an angular armoured shell, two long barrels 1.8 m long pointing to the front (-Y), a glowing red sensor slit between them, ammo drums on both sides and a small radar panel at the back. Gunmetal and dirty olive armour with a scuffed hazard-orange band in the material. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery unless asked.",
+    "Scale the whole turret down evenly so that it is 2.2 m tall. Split the head into two moving parts. Move_Yaw is the armoured head with ammo drums and radar panel, origin on the vertical centre line at the bearing ring, unrotated. Move_Pitch is both barrels with their mantlet, the sensor slit and the ball mounts, origin on the horizontal trunnion axis midway between the barrels at barrel height just inside the head front, unrotated, with its parent set to the Move_Yaw object. The barrels must be able to tilt from 15 degrees down to 70 degrees up, so leave a slot in the head front. Make the red sensor slit larger and visible from 80 m. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 8000,
+  "size": 1024,
+  "kind": "prop",
+  "stats": {
+    "triangles": 6994,
+    "width_m": 1.793,
+    "depth_m": 2.626,
+    "height_m": 2.2,
+    "base_z_m": 0.0,
+    "texture_used": 0.681
+  }
+}

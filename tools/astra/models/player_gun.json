@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "First-person drone autocannon seen by the pilot from behind, slightly above and to its left, at 0.3 to 1 m distance. 1.0 m long, 0.17 m wide, 0.24 m tall. One heavy barrel in a perforated cooling shroud with a chunky hollow muzzle brake points to the front (-Y), its bore line 0.02 m above mid height and at x=0, the muzzle exactly at the front end. Compact angular armoured receiver, ammo feed chute on the right side (-X), recoil cylinder below the barrel, gimbal mount bracket below, a few braided cables. Finest detail on the top, the left side (+X) and the rear. Dark gunmetal with worn bare-steel edges, an amber accent stripe in the material, and a row of small cyan status lights on top. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 7000,
+  "size": 1024,
+  "kind": "flyer",
+  "stats": {
+    "triangles": 6138,
+    "width_m": 0.17,
+    "depth_m": 1.0,
+    "height_m": 0.24,
+    "base_z_m": 0.0,
+    "texture_used": 0.661
+  }
+}

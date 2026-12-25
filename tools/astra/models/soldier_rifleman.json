@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Rifleman: light, fast infantry. Fitted dark grey combat suit with light angular armour on chest, shoulders, forearms, thighs and shins, closed helmet with a horizontal glowing orange visor band, small radio pack, two pouches. Weapon: compact futuristic bullpup-style assault rifle, muzzle at y=-0.85. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any."
+  ],
+  "tris": 2900,
+  "size": 512,
+  "kind": "soldier",
+  "stats": {
+    "triangles": 2900,
+    "width_m": 0.593,
+    "depth_m": 1.05,
+    "height_m": 1.8,
+    "base_z_m": 0.0,
+    "texture_used": 0.642
+  }
+}

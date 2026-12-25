@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Heavy gunner: bulky, the broadest of the squad. Thick layered plate armour with big rounded pauldrons, high armoured collar, heavy helmet with two glowing red round lenses, ammunition box on the back with a feed belt to the weapon side. The limbs keep their joint points but are about 1.35 times thicker. Rust-brown and black plates. Weapon: large multi-barrel machine gun with a fat shrouded barrel cluster and a drum below, muzzle at y=-1.0. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any."
+  ],
+  "tris": 2900,
+  "size": 512,
+  "kind": "soldier",
+  "stats": {
+    "triangles": 2892,
+    "width_m": 0.658,
+    "depth_m": 1.2,
+    "height_m": 1.8,
+    "base_z_m": 0.0,
+    "texture_used": 0.665
+  }
+}

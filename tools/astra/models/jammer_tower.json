@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Electronic-warfare signal jammer tower, 9 m tall, 3.6 m wide at the foot. Three-legged heavy lattice mast on a squat armoured generator base with cooling fins and thick cables, two stacked rings of flat antenna panels around the mast, and at the top a cage holding a large glowing magenta energy core 1.1 m across that reads clearly from 200 m away. Thin glowing magenta strips run down the three legs. One moving part, Move_Spin: a ring with three dish antennas around the mast at about 6 m height that turns about the vertical centre line, origin at x=0, y=0, clear of the lattice legs at every angle. Dark weathered steel with rust. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 8000,
+  "size": 1024,
+  "kind": "prop",
+  "stats": {
+    "triangles": 7624,
+    "width_m": 3.798,
+    "depth_m": 3.972,
+    "height_m": 9.0,
+    "base_z_m": 0.0,
+    "texture_used": 0.662
+  }
+}

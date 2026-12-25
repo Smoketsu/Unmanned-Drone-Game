@@ -1,0 +1,17 @@
+{
+  "requests": [
+    "Hostile armed quadcopter hunter drone, 2.2 m wide, 2.0 m long, 0.6 m tall. Aggressive insect-like angular armoured body with four ducted rotors on swept arms, rotor blades inside each duct, a single large glowing red camera eye on the front (-Y) with two smaller red sensors, a stubby cannon under the chin, battery pack and cables on the back. Matte black and dark red scuffed armour. Ducts are open rings that you can see through between the blades. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery unless asked.",
+    "Scale the whole drone down evenly so that it is 1.25 m wide. Make the glowing red eye and sensors a little larger so a player can spot it at 80 m, add a thin glowing red strip along the outer face of each duct, and keep everything else."
+  ],
+  "tris": 7000,
+  "size": 1024,
+  "kind": "flyer",
+  "stats": {
+    "triangles": 6792,
+    "width_m": 1.25,
+    "depth_m": 1.136,
+    "height_m": 0.341,
+    "base_z_m": 0.0,
+    "texture_used": 0.644
+  }
+}

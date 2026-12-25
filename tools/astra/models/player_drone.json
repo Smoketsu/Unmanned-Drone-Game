@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "The player's own combat quadcopter, 0.9 m wide, 0.85 m long, 0.28 m tall. Sleek angular FPV racing frame turned military: low armoured central body, four arms with open guarded rotors and blades, a cyan glowing camera eye in front (-Y), one compact autocannon slung on the right side (-X) of the belly pointing to -Y, battery pack on top, antenna stubs at the back. Dark gunmetal with worn cyan-teal accent panels and thin cyan light strips, clearly different from the red enemy drones. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 7000,
+  "size": 1024,
+  "kind": "flyer",
+  "stats": {
+    "triangles": 6982,
+    "width_m": 0.9,
+    "depth_m": 0.85,
+    "height_m": 0.28,
+    "base_z_m": 0.0,
+    "texture_used": 0.657
+  }
+}
