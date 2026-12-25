@@ -1,7 +1,8 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://ui/ui.gd" id="ui"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
 [ext_resource type="Shader" path="res://ui/feed_overlay.gdshader" id="feed"]
 [ext_resource type="Shader" path="res://ui/interference.gdshader" id="noise"]
@@ -16,6 +17,9 @@ shader = ExtResource("noise")
 
 [sub_resource type="ShaderMaterial" id="grid_mat"]
 shader = ExtResource("grid")
+
+[sub_resource type="StyleBoxFlat" id="rotate_back"]
+bg_color = Color(0.012, 0.01, 0.035, 1)
 
 [node name="UI" type="CanvasLayer"]
 process_mode = 3
@@ -186,6 +190,17 @@ theme_override_font_sizes/font_size = 36
 text = ""
 horizontal_alignment = 2
 
+[node name="Touch" type="Control" parent="Root/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("touch")
+
 [node name="Menu" type="ColorRect" parent="Root"]
 material = SubResource("grid_mat")
 layout_mode = 1
@@ -250,6 +265,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 24
 
+[node name="Tilt" type="Button" parent="Root/Menu/Columns/Info"]
+visible = false
+layout_mode = 2
+
 [node name="Briefing" type="Label" parent="Root/Menu/Columns/Info"]
 custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
@@ -305,6 +324,10 @@ horizontal_alignment = 1
 layout_mode = 2
 text = "Resume"
 
+[node name="Tilt" type="Button" parent="Root/Pause/Box"]
+visible = false
+layout_mode = 2
+
 [node name="Restart" type="Button" parent="Root/Pause/Box"]
 layout_mode = 2
 text = "Restart mission"
@@ -357,3 +380,21 @@ text = "Fly again"
 [node name="Menu" type="Button" parent="Root/Result/Box"]
 layout_mode = 2
 text = "Mission select"
+
+[node name="Rotate" type="Button" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("rotate_back")
+theme_override_styles/hover = SubResource("rotate_back")
+theme_override_styles/pressed = SubResource("rotate_back")
+text = "TURN YOUR PHONE SIDEWAYS
+
+If nothing happens, switch off
+the phone's rotation lock."

@@ -51,7 +51,8 @@ func start_mission(scene_path: String) -> void:
 	add_child(mission)
 	playing = true
 	_set_paused(false)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not TouchControls.in_use:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# title: the mission's name from the list, or the scene name if unlisted.
 	var title: String = mission.name
 	# entry: one mission in the list.
@@ -68,7 +69,11 @@ func return_to_menu() -> void:
 
 
 ## Asks for the mouse back; _process unpauses once it is captured.
+## Phones have no mouse to capture, so there it unpauses at once.
 func request_resume() -> void:
+	if TouchControls.in_use:
+		_set_paused(false)
+		return
 	waiting_for_mouse = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -90,7 +95,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_paused(false)
 		else:
 			request_resume()
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed \
+			and not TouchControls.in_use and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		request_resume()
 
 

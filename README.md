@@ -17,7 +17,23 @@ Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
 | F | Switch to acro | Switch to assisted |
 | Esc or P | Pause | Pause |
 
-A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
+A gamepad works too.
+
+On a phone, held sideways:
+
+| Touch | What it does |
+| --- | --- |
+| Left thumb | Move. Push past the outer ring to boost. In acro: throttle and yaw |
+| Right thumb | Drag to aim. In acro: roll and pitch |
+| FIRE | Hold to fire, drag to aim at the same time |
+| UP / DOWN, LOAD, MODE, II | Climb / descend, reload, switch flight mode, pause |
+| TILT AIM (menu and pause screen) | Turns on gyro aiming, then changes its strength. Turning the phone turns the view |
+
+- The browser gives gyro data only over HTTPS, and iPhones ask for permission first. `ui/tilt_aim.gd` explains how.
+- iPhone Safari has no full screen for games. Share > Add to Home Screen opens the game without the browser bars.
+- To add a touch button, add a line to `BUTTONS` in `ui/touch_controls.gd`. A button stays hidden until its input action exists.
+
+No action may use Ctrl: Ctrl+W closes the browser tab.
 
 ## Build and test
 
@@ -30,6 +46,7 @@ A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
 
 **World**
 - 1 unit is 1 metre. -Z is forward.
+- Ask `TouchControls.in_use` before relying on a mouse: phones cannot capture one.
 - The renderer is Compatibility, single-threaded web export. No compute shaders, no C#, no volumetric fog, no SDFGI.
 - Physics layers: 1 `world`, 2 `player`, 3 `enemies` (bit values 1, 2, 4).
 
