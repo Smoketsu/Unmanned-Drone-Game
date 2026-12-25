@@ -14,6 +14,9 @@ Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
 | Space / C or Q | Up / down | Throttle up / cut |
 | Shift | Boost | Extra thrust |
 | Left click / R | Fire / reload | Fire / reload |
+| G or middle click | Homing missile | Homing missile |
+| V | Drop a bomb | Drop a bomb |
+| T | Next target | Next target |
 | E or right click | Bullet time on / off | Bullet time on / off |
 | F | Switch to acro | Switch to assisted |
 | Esc or P | Pause | Pause |
@@ -26,7 +29,8 @@ On a phone, held sideways:
 | --- | --- |
 | Left thumb | Move. Push past the outer ring to boost. In acro: throttle and yaw |
 | Right thumb | Drag to aim. In acro: roll and pitch |
-| FIRE | Hold to fire, drag to aim at the same time |
+| FIRE | Hold to fire, drag to look round at the same time |
+| MSL / BOMB / NEXT | Homing missile, drop a bomb, next target |
 | UP / DOWN, LOAD, SLOW, MODE, II | Climb / descend, reload, bullet time, switch flight mode, pause |
 | TILT AIM (menu and pause screen) | Turns on gyro aiming, then changes its strength. Turning the phone turns the view |
 
@@ -64,6 +68,15 @@ No action may use Ctrl: Ctrl+W closes the browser tab.
 - `player/bullet_time.gd` sets `Engine.time_scale`, so anything that moves by `delta` slows down by itself, mission timers included.
 - Code that must keep real speed, such as aiming and HUD fades, divides `delta` by `Engine.time_scale`.
 - Numbers to tune (slowdown, drain, refill, charge needed) are at the top of that file.
+
+**Weapons**
+- `weapons/targeting.gd` picks the target and sends `Events.target_locked`. The gun and the missiles read `Targeting.locked()`.
+- The lock takes the enemy nearest the crosshair, in any direction, within 130 m and in sight. Jamming shortens the range.
+- Looking straight at another enemy for a quarter second moves the lock there. `next_target` moves it one to the right.
+- The gun turns in world space, so flying does not disturb it. Rounds on a lock scatter; they scatter less when the target is also near the crosshair.
+- Rounds, missiles and bombs are one script, `weapons/projectile.gd`. Their numbers are in `round.tscn`, `missile.tscn` and `bomb.tscn`. Magazine, capacity and refill times are in `gun.gd` and `player/player.tscn`.
+- The player's own explosions do not hurt the player.
+- An enemy is aimed at through its child named `Shape`; without one, at its origin.
 
 **Missions**
 - A mission is a scene with a `Node3D` root and a `Marker3D` child named `PlayerSpawn`, directly under the root. `core/main.gd` loads it and puts the player inside it.

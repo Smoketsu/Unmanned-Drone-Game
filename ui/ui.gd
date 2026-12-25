@@ -13,7 +13,9 @@ const TOUCH_3D_HEIGHT: float = 720.0
 ## Replaces the keyboard help on the menu.
 const TOUCH_HELP: String = "LEFT THUMB   move, push far to boost
 RIGHT THUMB  drag to aim
-FIRE         hold, drag to aim as well
+FIRE         hold, the gun aims itself
+MSL / BOMB   missile, bomb
+NEXT         next target
 SLOW         bullet time
 MODE         assisted or acro
 TILT AIM     turn the phone to aim"
@@ -135,7 +137,7 @@ func _use_touch_layout() -> void:
 	$Root/Menu/Columns/Info/Controls.add_theme_font_size_override("font_size", 16)
 	# The bottom corners belong to the thumbs, so hull and ammo move to the top.
 	# readout: a HUD node that hangs from the bottom of the screen.
-	for readout: Control in [hud.get_node("Health"), hud.get_node("HealthBar"), hud.get_node("Ammo"),
+	for readout: Control in [hud.get_node("Health"), hud.get_node("HealthBar"), hud.get_node("Ammo"), hud.get_node("Ordnance"),
 			hud.get_node("BulletTime"), hud.get_node("BulletTimeBar")]:
 		readout.anchor_top = 0.0
 		readout.anchor_bottom = 0.0
@@ -147,6 +149,7 @@ func _use_touch_layout() -> void:
 	_place(hud.get_node("Mode"), -244, 26, -164, 54)
 	_place(hud.get_node("Ammo"), -260, 80, -20, 116)
 	hud.get_node("Ammo").add_theme_font_size_override("font_size", 28)
+	_place(hud.get_node("Ordnance"), -260, 116, -20, 142)
 	_place(hud.get_node("Objective"), -180, 16, 180, 76)
 	hud.get_node("Objective").add_theme_font_size_override("font_size", 20)
 

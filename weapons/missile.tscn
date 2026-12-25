@@ -1,0 +1,94 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://weapons/projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.75, 0.78, 0.85, 1)
+metallic = 0.4
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.3, 1)
+
+[sub_resource type="CapsuleMesh" id="body"]
+material = SubResource("metal")
+radius = 0.14
+height = 1.4
+radial_segments = 10
+rings = 3
+
+[sub_resource type="BoxMesh" id="fin"]
+material = SubResource("metal")
+size = Vector3(0.7, 0.03, 0.25)
+
+[sub_resource type="SphereMesh" id="fire"]
+material = SubResource("flame")
+radius = 0.2
+height = 0.7
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="puff"]
+material = SubResource("smoke")
+radius = 0.3
+height = 0.6
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 0.7, 0.3, 0.9, 0.6, 0.6, 0.7, 0.3, 0.4, 0.4, 0.5, 0)
+
+[sub_resource type="Curve" id="swell"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Missile" type="Node3D"]
+script = ExtResource("1")
+damage = 90.0
+hit_radius = 1.0
+life = 5.0
+top_speed = 95.0
+acceleration = 90.0
+homing = 4.0
+blast_radius = 7.0
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+mesh = SubResource("body")
+
+[node name="FinA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = SubResource("fin")
+
+[node name="FinB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = SubResource("fin")
+
+[node name="Fire" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.85)
+cast_shadow = 0
+mesh = SubResource("fire")
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+cast_shadow = 0
+emitting = false
+amount = 50
+lifetime = 0.8
+mesh = SubResource("puff")
+direction = Vector3(0, 0, 1)
+spread = 20.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 3.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("swell")
+color_ramp = SubResource("fade")

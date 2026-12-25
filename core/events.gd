@@ -35,8 +35,8 @@ signal player_health_changed(current: float, maximum: float)
 signal ammo_changed(in_magazine: int, magazine_size: int, reloading: bool)
 ## The gun fired one round (sound, HUD recoil).
 signal player_fired
-## The player's round hit something damageable.
-## killed: true when that round destroyed it.
+## The player's round, missile or bomb hit something damageable.
+## killed: true when it destroyed at least one.
 signal hit_confirmed(killed: bool)
 ## acro: true in full-manual FPV mode, false in assisted mode.
 signal flight_mode_changed(acro: bool)
@@ -45,6 +45,14 @@ signal jamming_changed(strength: float)
 ## charge: bullet time left, 0.0 to 1.0. active: true while time is slowed.
 ## ready: true when there is enough charge to start it.
 signal bullet_time_changed(charge: float, active: bool, ready: bool)
+## The gun and missiles have a new target. target: the enemy, or null when the lock is lost.
+signal target_locked(target: Node3D)
+## kind: &"missile" or &"bomb". left: number ready to fire. capacity: number when full.
+signal ordnance_changed(kind: StringName, left: int, capacity: int)
+## The player launched one (sound). kind: &"missile" or &"bomb".
+signal ordnance_fired(kind: StringName)
+## One of the player's missiles or bombs exploded (sound). at: world position.
+signal player_blast(at: Vector3)
 
 # --- Enemies ----------------------------------------------------------------
 

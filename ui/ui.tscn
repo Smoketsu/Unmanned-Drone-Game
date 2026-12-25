@@ -214,6 +214,19 @@ theme_override_font_sizes/font_size = 36
 text = ""
 horizontal_alignment = 2
 
+[node name="Ordnance" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -292.0
+offset_top = -140.0
+offset_right = -32.0
+offset_bottom = -84.0
+text = ""
+horizontal_alignment = 2
+
 [node name="Touch" type="Control" parent="Root/Hud"]
 visible = false
 layout_mode = 1
@@ -306,8 +319,11 @@ W A S D     move
 SPACE       climb
 C or Q      descend
 SHIFT       boost
-LEFT CLICK  fire
+LEFT CLICK  fire, the gun aims itself
 R           reload
+G           missile, or middle click
+V           drop a bomb on the ring
+T           next target
 E           bullet time, or right click
 F           acro: mouse rolls and pitches,
             A D yaw, W S throttle

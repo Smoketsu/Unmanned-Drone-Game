@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://audio/audio.gd" id="script"]
 [ext_resource type="AudioStream" path="res://audio/motor.wav" id="motor"]
@@ -10,6 +10,9 @@
 [ext_resource type="AudioStream" path="res://audio/explosion.wav" id="explosion"]
 [ext_resource type="AudioStream" path="res://audio/slow_in.wav" id="slow_in"]
 [ext_resource type="AudioStream" path="res://audio/slow_out.wav" id="slow_out"]
+[ext_resource type="AudioStream" path="res://audio/missile.wav" id="missile"]
+[ext_resource type="AudioStream" path="res://audio/bomb.wav" id="bomb"]
+[ext_resource type="AudioStream" path="res://audio/lock.wav" id="lock"]
 
 [node name="Audio" type="Node"]
 process_mode = 3
@@ -58,4 +61,19 @@ max_polyphony = 1
 [node name="SlowOut" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("slow_out")
 volume_db = -6.0
+max_polyphony = 1
+
+[node name="Missile" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("missile")
+volume_db = -5.0
+max_polyphony = 2
+
+[node name="Bomb" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("bomb")
+volume_db = -8.0
+max_polyphony = 2
+
+[node name="Lock" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("lock")
+volume_db = -14.0
 max_polyphony = 1

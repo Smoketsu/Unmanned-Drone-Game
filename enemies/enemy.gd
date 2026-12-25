@@ -163,9 +163,12 @@ func _die() -> void:
 static func explode(parent: Node, at: Vector3, size: float) -> void:
 	# blast: the particle burst; it frees itself when finished.
 	var blast: Node3D = BLAST_SCENE.instantiate()
-	parent.add_child(blast)
-	blast.global_position = at
+	# The sparks fly from where it enters the tree, so place it first. top_level
+	# makes these world values.
+	blast.top_level = true
+	blast.position = at
 	blast.scale = Vector3.ONE * size
+	parent.add_child(blast)
 
 
 ## Turns a node about its vertical axis towards a world position and updates aim_error.

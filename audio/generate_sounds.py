@@ -123,3 +123,16 @@ slow = (sweep(t, 700, 45, 6) + 0.5 * sweep(t, 1060, 68, 6)) * np.exp(-3 * t)
 save("slow_in", slow, 0.8)
 # Ending bullet time is the same sound backwards, so it rises.
 save("slow_out", slow[::-1], 0.6)
+
+t = clock(1.3)
+# missile: a hard kick, then a rocket's roar moving away.
+missile = 1.4 * noise(1.3, 60, 900) * np.exp(-3.5 * t) + 0.7 * noise(1.3, 900, 8000) * np.exp(-5 * t)
+save("missile", np.tanh(1.6 * missile + sweep(t, 240, 50, 12) * np.exp(-9 * t)), 0.85)
+
+t = clock(0.45)
+# bomb: the latch letting go, then a short falling whistle.
+save("bomb", noise(0.45, 500, 5000) * np.exp(-70 * t) + 0.35 * sweep(t, 1500, 700, 2) * np.sin(np.pi * t / 0.45), 0.6)
+
+t = clock(0.14)
+# lock: two quick rising beeps. np.where picks the first pitch for the first half.
+save("lock", np.sin(2 * np.pi * np.where(t < 0.07, 1250, 1870) * t) * (np.abs(t - 0.07) > 0.008), 0.5)

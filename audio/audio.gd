@@ -31,6 +31,13 @@ func _ready() -> void:
 	# _paused: the new pause state, which _refresh_loops reads from the tree.
 	Events.pause_changed.connect(func(_paused: bool) -> void: _refresh_loops())
 	Events.player_fired.connect($Gun.play)
+	Events.ordnance_fired.connect(_on_ordnance_fired)
+	# at: where one of the player's missiles or bombs exploded.
+	Events.player_blast.connect(func(at: Vector3) -> void: _play_at(EXPLOSION, at, randf_range(0.65, 0.75)))
+	# target: the enemy now locked, or null when the lock is lost, which is silent.
+	Events.target_locked.connect(func(target: Node3D) -> void:
+		if target:
+			$Lock.play())
 	Events.hit_confirmed.connect(_on_hit)
 	Events.player_health_changed.connect(_on_health)
 	Events.ammo_changed.connect(_on_ammo)
@@ -74,6 +81,13 @@ func _set_loop(speaker: AudioStreamPlayer, on: bool) -> void:
 		speaker.stop()
 
 
+## kind: &"missile" or &"bomb".
+func _on_ordnance_fired(kind: StringName) -> void:
+	# speaker: the launch sound of that kind.
+	var speaker: AudioStreamPlayer = $Missile if kind == &"missile" else $Bomb
+	speaker.play()
+
+
 ## killed: true when the shot destroyed its target; that hit sounds deeper.
 func _on_hit(killed: bool) -> void:
 	$Hit.pitch_scale = (0.6 if killed else 1.0) * time_pitch
@@ -113,7 +127,7 @@ func _on_bullet_time(_charge: float, active: bool, _ready_now: bool) -> void:
 		return
 	time_pitch = pitch
 	# speaker: a sound whose pitch nothing else sets.
-	for speaker: AudioStreamPlayer in [$Gun, $Static, $Hurt, $Reload]:
+	for speaker: AudioStreamPlayer in [$Gun, $Static, $Hurt, $Reload, $Missile, $Bomb]:
 		speaker.pitch_scale = pitch
 	if active:
 		$SlowIn.play()

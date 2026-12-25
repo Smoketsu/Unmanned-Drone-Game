@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://weapons/projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.2, 0.22, 0.27, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.1, 1)
+
+[sub_resource type="CapsuleMesh" id="body"]
+material = SubResource("metal")
+radius = 0.24
+height = 0.95
+radial_segments = 10
+rings = 3
+
+[sub_resource type="CylinderMesh" id="band"]
+material = SubResource("lamp")
+top_radius = 0.26
+bottom_radius = 0.26
+height = 0.1
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="fin"]
+material = SubResource("metal")
+size = Vector3(0.6, 0.03, 0.25)
+
+[node name="Bomb" type="Node3D"]
+script = ExtResource("1")
+damage = 130.0
+hit_radius = 0.4
+life = 8.0
+gravity = 20.0
+blast_radius = 9.0
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+mesh = SubResource("body")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("band")
+
+[node name="FinA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = SubResource("fin")
+
+[node name="FinB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = SubResource("fin")

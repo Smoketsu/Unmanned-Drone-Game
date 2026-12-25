@@ -1,27 +1,35 @@
 class_name Gun
 extends Node3D
-## Automatic gun on the drone's camera. Rounds land instantly, and a round that
-## only just misses an enemy still counts, because both sides move fast.
+## Automatic gun on its own mount under the drone. With a lock it turns by itself
+## to follow the enemy, whichever way the drone flies or looks; the player only
+## pulls the trigger. Without a lock it points at the crosshair.
 
-## Hit points removed per round.
-@export var damage: float = 10.0
 ## Rounds per second.
 @export var fire_rate: float = 10.0
 ## Rounds in a full magazine.
 @export var magazine_size: int = 40
 ## Seconds a reload takes.
 @export var reload_time: float = 1.4
-## Reach in metres.
-@export var max_range: float = 400.0
-## How near a miss may pass an enemy and still hit, in metres.
-@export var assist_radius: float = 0.8
+## Speed of a round in metres per second.
+@export var round_speed: float = 320.0
+## Turning speed of the mount in radians per second.
+@export var turn_speed: float = 3.5
+## Largest error in degrees of a round fired on lock alone. At 20 m nearly all hit, at 80 m few do.
+@export var lock_spread: float = 3.0
+## The same when the pilot also keeps the target near the crosshair.
+@export var aimed_spread: float = 0.4
+## Degrees from the crosshair within which aimed_spread applies.
+@export var aimed_angle: float = 10.0
 
-## Physics layers a round stops at: world (1) and enemies (4).
+## Physics layers the crosshair rests on: world (1) and enemies (4).
 const HIT_MASK: int = 1 | 4
-## Physics layer of enemies alone, for the near-miss check.
-const ENEMY_MASK: int = 4
-## Seconds a tracer and an impact flash stay visible.
-const EFFECT_TIME: float = 0.07
+## What it fires.
+const ROUND: PackedScene = preload("res://weapons/round.tscn")
+## Largest angle in radians still to turn at which it may fire.
+const FIRE_TOLERANCE: float = 0.12
+## Nearest and furthest distance in metres at which rounds cross the crosshair without a lock.
+const MIN_REACH: float = 8.0
+const MAX_REACH: float = 400.0
 
 ## Rounds left.
 var ammo: int = magazine_size
@@ -29,46 +37,42 @@ var ammo: int = magazine_size
 var cooldown: float = 0.0
 ## Seconds left in the current reload; 0 when not reloading.
 var reload_left: float = 0.0
-## Set while a round lands, when an enemy reports that it died.
-var round_killed: bool = false
-## Glowing material shared by tracers and impact flashes.
-var glow: StandardMaterial3D = StandardMaterial3D.new()
-## One-metre bar, stretched to each tracer's length.
-var tracer_mesh: BoxMesh = BoxMesh.new()
-## Impact flash shape.
-var impact_mesh: SphereMesh = SphereMesh.new()
+## Where the barrel points: a direction of length 1 in world space, so the drone's turning does not move it.
+var aim: Vector3 = Vector3.FORWARD
+## True once the barrel has reached the current target; it then follows without lag.
+var settled: bool = true
+## The target at the last step, or null, to notice a change.
+var last_target: Node3D = null
 
-## Where tracers start.
+## Where rounds start.
 @onready var muzzle: Marker3D = $Muzzle
 ## Flash of light while firing.
 @onready var muzzle_light: OmniLight3D = $Muzzle/Light
 ## The drone carrying this gun.
 @onready var player: Player = owner
+## Chooses the target.
+@onready var targeting: Targeting = player.get_node("Targeting")
 ## The gun's resting place, for recoil.
 @onready var rest_position: Vector3 = position
 
 
 func _ready() -> void:
 	ammo = magazine_size
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(0.4, 1.0, 1.0)
-	tracer_mesh.size = Vector3(0.04, 0.04, 1.0)
-	tracer_mesh.material = glow
-	impact_mesh.radius = 0.25
-	impact_mesh.height = 0.5
-	impact_mesh.radial_segments = 8
-	impact_mesh.rings = 4
-	impact_mesh.material = glow
+	# _title: the mission's name, not needed here.
 	Events.mission_started.connect(func(_title: String) -> void: _report_ammo())
-	Events.enemy_killed.connect(func(_enemy: Node3D) -> void: round_killed = true)
 
 
-## delta: seconds since the last physics step.
+## delta: seconds of game time since the last physics step.
 func _physics_process(delta: float) -> void:
 	# Going up to one step below zero carries the remainder over, or 10 rounds a second would become 8.6.
 	cooldown = maxf(cooldown - delta, -delta)
 	muzzle_light.visible = cooldown > 0.5 / fire_rate
 	position = position.lerp(rest_position, 1.0 - exp(-14.0 * delta))
+	# target: the locked enemy, or null.
+	var target: Node3D = targeting.locked()
+	# Aiming keeps real speed in bullet time.
+	# off: radians still to turn.
+	var off: float = _track(target, delta / Engine.time_scale)
 	if reload_left > 0.0:
 		reload_left -= delta
 		if reload_left <= 0.0:
@@ -81,97 +85,57 @@ func _physics_process(delta: float) -> void:
 	if ammo == 0 or (Input.is_action_just_pressed("reload") and ammo < magazine_size):
 		reload_left = reload_time
 		_report_ammo()
-	elif Input.is_action_pressed("fire") and cooldown <= 0.0:
-		_fire()
+	elif Input.is_action_pressed("fire") and cooldown <= 0.0 and off < FIRE_TOLERANCE:
+		_fire(target)
 
 
-## Fires one round straight ahead of the camera.
-func _fire() -> void:
+## Turns the barrel towards the target or the crosshair. Returns the radians still to turn.
+## target: the locked enemy, or null. delta: real seconds since the last physics step.
+func _track(target: Node3D, delta: float) -> float:
+	if not is_same(target, last_target):
+		last_target = target
+		settled = false
+	# goal: the direction to point in.
+	var goal: Vector3 = global_position.direction_to(
+		Targeting.lead_point(target, global_position, round_speed) if target else _crosshair_point())
+	aim = goal if settled else Projectile.turn(aim, goal, turn_speed * delta)
+	# off: radians still to turn.
+	var off: float = aim.angle_to(goal)
+	settled = settled or off < 0.01
+	# view: the camera's axes; its up keeps the gun upright in the picture.
+	var view: Basis = player.camera.global_basis
+	global_basis = Basis.looking_at(aim, view.z if absf(aim.dot(view.y)) > 0.99 else view.y)
+	return off
+
+
+## What the crosshair rests on, in world space.
+func _crosshair_point() -> Vector3:
+	# start, ahead: the pilot's eye and where it looks.
+	var start: Vector3 = player.camera.global_position
+	var ahead: Vector3 = -player.camera.global_basis.z
+	# hit: the first thing under the crosshair, or empty.
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(start, start + ahead * MAX_REACH, HIT_MASK))
+	return start + ahead * (maxf(start.distance_to(hit["position"]), MIN_REACH) if hit else MAX_REACH)
+
+
+## Fires one round along the barrel. target: the locked enemy, or null.
+func _fire(target: Node3D) -> void:
 	cooldown += 1.0 / fire_rate
 	ammo -= 1
+	# direction: the barrel's, plus the mount's error when it aims by itself.
+	var direction: Vector3 = aim
+	if target:
+		# view_angle: radians between the crosshair and the target.
+		var view_angle: float = (-player.camera.global_basis.z).angle_to(
+			Targeting.aim_point(target) - player.camera.global_position)
+		# spread: largest error in degrees for this round.
+		var spread: float = aimed_spread if view_angle < deg_to_rad(aimed_angle) else lock_spread
+		direction = aim.rotated(global_basis.x.rotated(aim, randf() * TAU), deg_to_rad(spread) * sqrt(randf()))
+	Projectile.launch(ROUND, player, muzzle.global_position, direction * round_speed, null)
 	position.z += 0.05
 	_report_ammo()
 	Events.player_fired.emit()
-
-	# view: the camera's transform; rounds go where the crosshair points.
-	var view: Transform3D = player.camera.global_transform
-	# start and end: the round's path in world space.
-	var start: Vector3 = view.origin
-	var end: Vector3 = start - view.basis.z * max_range
-	# space: the physics world to search.
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	# hit: what the exact line of fire meets, or empty.
-	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(start, end, HIT_MASK))
-	# target: the object struck, or null.
-	var target: Object = null
-	if hit:
-		end = hit["position"]
-		target = hit["collider"]
-	if target == null or not target.has_method("take_damage"):
-		# near: an enemy the round passed closely before reaching end, or empty.
-		var near: Dictionary = _near_miss(space, start, end)
-		if near:
-			end = near["point"]
-			target = instance_from_id(near["collider_id"])
-	if target and target.has_method("take_damage"):
-		round_killed = false
-		target.take_damage(damage)
-		Events.hit_confirmed.emit(round_killed)
-	_show_tracer(muzzle.global_position, end)
-
-
-## Sweeps a sphere along the round's path, looking only for enemies.
-## space: physics world. start, end: the path in world space.
-## Returns the contact (point, collider_id), or an empty dictionary.
-func _near_miss(space: PhysicsDirectSpaceState3D, start: Vector3, end: Vector3) -> Dictionary:
-	# ball: the swept sphere.
-	var ball: SphereShape3D = SphereShape3D.new()
-	ball.radius = assist_radius
-	# query: the sweep's settings.
-	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = ball
-	query.collision_mask = ENEMY_MASK
-	query.transform.origin = start
-	query.motion = end - start
-	# reach: fractions of the path that are clear, and where contact begins.
-	var reach: PackedFloat32Array = space.cast_motion(query)
-	if reach[1] >= 1.0:
-		return {}
-	query.transform.origin = start + query.motion * reach[1]
-	query.motion = Vector3.ZERO
-	return space.get_rest_info(query)
-
-
-## from, to: the tracer's ends in world space.
-func _show_tracer(from: Vector3, to: Vector3) -> void:
-	# length: tracer length in metres; too short to aim below a few centimetres.
-	var length: float = from.distance_to(to)
-	if length < 0.1:
-		return
-	# direction: the way the tracer points.
-	var direction: Vector3 = (to - from) / length
-	# gap: metres left empty at the near end, so a fast drone never flies through its own tracer.
-	var gap: float = minf(1.0 + player.velocity.length() * EFFECT_TIME * 1.5, length * 0.5)
-	from += direction * gap
-	length -= gap
-	# tracer: the streak of light. It lives in the mission, so it does not follow the gun.
-	var tracer: MeshInstance3D = _add_effect(tracer_mesh, (from + to) / 2.0)
-	tracer.look_at(to, Vector3.RIGHT if absf(direction.y) > 0.99 else Vector3.UP)
-	tracer.scale.z = length
-	_add_effect(impact_mesh, to)
-
-
-## Adds a glowing mesh that removes itself after EFFECT_TIME.
-## mesh: what to show. at: its world position. Returns the new node.
-func _add_effect(mesh: Mesh, at: Vector3) -> MeshInstance3D:
-	# effect: the temporary node.
-	var effect: MeshInstance3D = MeshInstance3D.new()
-	effect.mesh = mesh
-	effect.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	player.get_parent().add_child(effect)
-	effect.global_position = at
-	effect.create_tween().tween_callback(effect.queue_free).set_delay(EFFECT_TIME)
-	return effect
 
 
 func _report_ammo() -> void:

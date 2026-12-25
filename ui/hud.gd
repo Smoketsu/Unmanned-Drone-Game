@@ -1,6 +1,6 @@
 extends Control
 ## The drone's camera-feed HUD. Text and bars are child nodes; the crosshair,
-## horizon line and objective markers are drawn in _draw because they move
+## horizon line, objective markers, target lock and bomb sight are drawn in _draw because they move
 ## every frame. All values come from Events and the node in group "player".
 
 ## Main HUD colour.
@@ -9,10 +9,14 @@ const CYAN: Color = Color(0.3, 0.95, 1.0)
 const RED: Color = Color(1.0, 0.25, 0.35)
 ## Objective markers.
 const AMBER: Color = Color(1.0, 0.8, 0.25)
+## Where a bomb would land.
+const ORANGE: Color = Color(1.0, 0.55, 0.2)
 ## Bullet time while it runs.
 const VIOLET: Color = Color(0.7, 0.5, 1.0)
 ## Gap in pixels between an off-screen marker's arrow and the screen edge.
-const MARKER_MARGIN: float = 70.0
+const MARKER_MARGIN: float = 110.0
+## Seconds the brackets take to close in on a new target.
+const LOCK_TIME: float = 0.25
 ## Seconds the hit marker stays visible.
 const HIT_TIME: float = 0.18
 
@@ -26,6 +30,14 @@ var hit_left: float = 0.0
 var hit_killed: bool = false
 ## How far the crosshair is spread by firing, 1 right after a shot, fading to 0.
 var recoil: float = 0.0
+## The enemy the gun is locked on to, or null.
+var lock: Node3D = null
+## Seconds since the lock moved to this enemy.
+var lock_age: float = 0.0
+## Text for each launcher, such as "MISSILES 4/4". Key: its kind.
+var ordnance: Dictionary[StringName, String] = {}
+## Whether there is a bomb to drop; only then the bomb sight shows.
+var bomb_ready: bool = false
 ## Whether bullet time is running.
 var slowed: bool = false
 ## Violet edge glow, fading to 1 in bullet time and back to 0 after it.
@@ -42,6 +54,11 @@ func _ready() -> void:
 	Events.ammo_changed.connect(_on_ammo)
 	Events.jamming_changed.connect(_on_jamming)
 	Events.bullet_time_changed.connect(_on_bullet_time)
+	Events.ordnance_changed.connect(_on_ordnance)
+	# target: the enemy the gun now follows, or null.
+	Events.target_locked.connect(func(target: Node3D) -> void:
+		lock = target
+		lock_age = 0.0)
 	# acro: true in full-manual flight.
 	Events.flight_mode_changed.connect(func(acro: bool) -> void:
 		$Mode.text = "ACRO" if acro else "ASSIST")
@@ -64,6 +81,10 @@ func reset() -> void:
 	_on_health(100.0, 100.0)
 	$Ammo.text = "-- / --"
 	_warn($Ammo, false)
+	ordnance.clear()
+	$Ordnance.text = ""
+	bomb_ready = false
+	lock = null
 	$Mode.text = "ASSIST"
 	$Objective.text = ""
 	_on_jamming(0.0)
@@ -94,6 +115,19 @@ func _on_health(current: float, maximum: float) -> void:
 func _on_ammo(in_magazine: int, magazine_size: int, reloading: bool) -> void:
 	$Ammo.text = "RELOADING" if reloading else "%02d / %02d" % [in_magazine, magazine_size]
 	_warn($Ammo, in_magazine == 0 and not reloading)
+
+
+## kind: &"missile" or &"bomb". left: number ready to fire. capacity: number when full.
+func _on_ordnance(kind: StringName, left: int, capacity: int) -> void:
+	# missile: true for missiles, false for bombs.
+	var missile: bool = kind == &"missile"
+	# text: this launcher's readout; phones have no keys and less room.
+	var text: String = ("MSL" if missile else "BOMB") if TouchControls.in_use \
+		else ("MISSILES [G]" if missile else "BOMBS [V]")
+	ordnance[kind] = "%s %d/%d" % [text, left, capacity]
+	$Ordnance.text = ("  " if TouchControls.in_use else "\n").join(ordnance.values())
+	if not missile:
+		bomb_ready = left > 0
 
 
 ## strength: jamming from 0 (clean) to 1 (signal lost).
@@ -135,6 +169,7 @@ func _process(delta: float) -> void:
 	damage_glow = move_toward(damage_glow, 0.0, delta * 2.0)
 	overlay.set_shader_parameter("damage", damage_glow)
 	hit_left -= delta
+	lock_age += delta
 	recoil = move_toward(recoil, 0.0, delta * 8.0)
 	# player: the drone, or null between missions.
 	var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
@@ -146,7 +181,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# centre: the middle of the screen, where shots go.
+	# centre: the middle of the screen, where the pilot looks. Shots go there only without a lock.
 	var centre: Vector2 = size / 2.0
 	# gap: distance from the centre to the crosshair ticks.
 	var gap: float = 8.0 + recoil * 8.0
@@ -166,7 +201,44 @@ func _draw() -> void:
 	_draw_horizon(camera)
 	# marker: one place the current objective points at.
 	for marker: Node3D in get_tree().get_nodes_in_group("objective_markers"):
-		_draw_marker(camera, marker.global_position)
+		_draw_marker(camera, marker.global_position, AMBER, _draw_diamond)
+	if is_instance_valid(lock) and lock.is_in_group("enemies"):
+		_draw_marker(camera, Targeting.aim_point(lock), RED, _draw_brackets)
+	if bomb_ready:
+		# launcher: the drone's bomb rack.
+		for launcher: Launcher in get_tree().get_nodes_in_group("bomb_sights"):
+			_draw_bomb_sight(camera, launcher.impact_point())
+
+
+## Marks an objective. at: its place on screen. _distance: metres to it, unused.
+func _draw_diamond(at: Vector2, _distance: float) -> void:
+	draw_polyline([at + Vector2(0, -12), at + Vector2(12, 0), at + Vector2(0, 12),
+		at + Vector2(-12, 0), at + Vector2(0, -12)], AMBER, 2.0)
+
+
+## Marks the locked enemy with four corners that close in on it.
+## at: its place on screen. distance: metres to it.
+func _draw_brackets(at: Vector2, distance: float) -> void:
+	# reach: half the width of the square, larger for a near enemy and for a fresh lock.
+	var reach: float = clampf(700.0 / maxf(distance, 1.0), 16.0, 60.0) \
+		+ 50.0 * (1.0 - minf(lock_age / LOCK_TIME, 1.0))
+	# corner: one of the four diagonals.
+	for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		# tip: the corner itself.
+		var tip: Vector2 = at + corner * reach
+		draw_line(tip, tip - Vector2(corner.x * reach * 0.5, 0), RED, 3.0)
+		draw_line(tip, tip - Vector2(0, corner.y * reach * 0.5), RED, 3.0)
+
+
+## Draws a ring where a bomb dropped now would land.
+## camera: the camera the player sees through. point: that place, or Vector3.INF for none.
+func _draw_bomb_sight(camera: Camera3D, point: Vector3) -> void:
+	if point == Vector3.INF or camera.is_position_behind(point):
+		return
+	# at: the place on screen.
+	var at: Vector2 = camera.unproject_position(point)
+	draw_arc(at, 14.0, 0.0, TAU, 24, Color(ORANGE, 0.85), 2.0, true)
+	draw_circle(at, 2.5, ORANGE)
 
 
 ## Draws the artificial horizon: two bars that stay level with the world.
@@ -192,9 +264,13 @@ func _draw_horizon(camera: Camera3D) -> void:
 			camera.unproject_position(camera.global_position + outer), Color(CYAN, 0.6), 2.0)
 
 
-## Draws a diamond on an objective, or an arrow at the screen edge toward it.
-## camera: the camera the player sees through. target: the objective's position.
-func _draw_marker(camera: Camera3D, target: Vector3) -> void:
+## Marks a place in the world, or draws an arrow at the screen edge toward it.
+## camera: the camera the player sees through. target: the place, in world space.
+## colour: of the arrow and the distance. symbol: draws the mark, given its place on
+## screen and the distance in metres.
+func _draw_marker(camera: Camera3D, target: Vector3, colour: Color, symbol: Callable) -> void:
+	# distance: metres from the camera to the target.
+	var distance: float = camera.global_position.distance_to(target)
 	# behind: true when the target is behind the camera, where projecting it flips it.
 	var behind: bool = camera.is_position_behind(target)
 	# at: where the marker is drawn on screen.
@@ -202,8 +278,7 @@ func _draw_marker(camera: Camera3D, target: Vector3) -> void:
 	# area: the part of the screen markers may use.
 	var area: Rect2 = Rect2(Vector2.ZERO, size).grow(-MARKER_MARGIN)
 	if not behind and area.has_point(at):
-		draw_polyline([at + Vector2(0, -12), at + Vector2(12, 0), at + Vector2(0, 12),
-			at + Vector2(-12, 0), at + Vector2(0, -12)], AMBER, 2.0)
+		symbol.call(at, distance)
 	else:
 		# local: the target seen from the camera; x is right and y is up.
 		var local: Vector3 = camera.to_local(target)
@@ -217,10 +292,10 @@ func _draw_marker(camera: Camera3D, target: Vector3) -> void:
 		at = size / 2.0 + way * minf(half.x / maxf(absf(way.x), 0.001), half.y / maxf(absf(way.y), 0.001))
 		# across: the arrow's sideways direction.
 		var across: Vector2 = way.orthogonal() * 9.0
-		draw_colored_polygon([at + way * 16.0, at + across, at - across], AMBER)
-	# distance: metres from the camera to the target.
-	var distance: String = "%d M" % roundi(camera.global_position.distance_to(target))
-	draw_string_outline(get_theme_default_font(), at + Vector2(-60, 34), distance,
+		draw_colored_polygon([at + way * 16.0, at + across, at - across], colour)
+	# label: the distance as text.
+	var label: String = "%d M" % roundi(distance)
+	draw_string_outline(get_theme_default_font(), at + Vector2(-60, 34), label,
 		HORIZONTAL_ALIGNMENT_CENTER, 120, 18, 4, Color.BLACK)
-	draw_string(get_theme_default_font(), at + Vector2(-60, 34), distance,
-		HORIZONTAL_ALIGNMENT_CENTER, 120, 18, AMBER)
+	draw_string(get_theme_default_font(), at + Vector2(-60, 34), label,
+		HORIZONTAL_ALIGNMENT_CENTER, 120, 18, colour)
