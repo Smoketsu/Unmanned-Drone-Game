@@ -1,6 +1,6 @@
 extends Node3D
 ## Headless check of flight, guns and damage.
-## Run: godot --headless --path . res://tests/flight_test.tscn
+## Run: godot --headless --fixed-fps 60 --path . res://tests/flight_test.tscn
 ## Exits 0 when everything passes, 1 otherwise.
 
 ## Number of failed checks.

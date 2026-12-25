@@ -22,6 +22,7 @@ height = 0.3
 script = ExtResource("1")
 
 [node name="Model" type="Node3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 script = ExtResource("2")
 model_path = "res://assets/models/player_gun.glb"
 
@@ -33,7 +34,7 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, -0.3)
 mesh = SubResource("barrel")
 
 [node name="Muzzle" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -0.32)
 
 [node name="Light" type="OmniLight3D" parent="Muzzle"]
 visible = false
