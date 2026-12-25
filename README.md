@@ -1,0 +1,52 @@
+# Unmanned Drone Game
+
+A cyberpunk FPV drone shooter in Godot 4.8 that runs in the browser.
+
+Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
+
+## Shared conventions
+
+**World**
+- 1 unit is 1 metre. -Z is forward.
+- The renderer is Compatibility, single-threaded web export. No compute shaders, no C#, no volumetric fog, no SDFGI.
+- Physics layers: 1 `world`, 2 `player`, 3 `enemies` (bit values 1, 2, 4).
+
+**Things that can be shot**
+- Have `take_damage(amount: float)` and a `died` signal, sent once. See `core/target_dummy.gd`.
+- The player is in group `player`. Enemies are in group `enemies`, and also emit `Events.enemy_killed(self)`.
+- Jammers are also in group `jammers` and have `jam_strength_at(position: Vector3) -> float`, from 0 to 1. The player polls it and emits `Events.jamming_changed`.
+
+**Talking between folders**
+- Use the signals in `core/events.gd`. Each one says who sends it.
+- The HUD can also read `velocity`, `global_position` and `global_basis` from the node in group `player`.
+
+**Missions**
+- A mission is a scene with a `Node3D` root and a `Marker3D` child named `PlayerSpawn`, directly under the root. `core/main.gd` loads it and puts the player inside it.
+- The mission emits `Events.objective_changed` and, once, `Events.mission_ended(success, reason)`. The player emits a failed `mission_ended` itself when destroyed, so do not send a second one.
+- Emit the first objective after `Events.mission_started`, not in `_ready`.
+- List it in `missions/mission_list.gd`. The menu reads that list.
+
+**Files other folders load by path**
+
+| Path | What |
+| --- | --- |
+| `ui/ui.tscn` | All menus and the HUD. Added at startup if it exists. Must keep working while paused. |
+| `audio/audio.tscn` | All sound. Added at startup if it exists. |
+| `enemies/enemy_drone.tscn`, `enemies/turret.tscn`, `enemies/jammer_tower.tscn` | Enemies that missions place. |
+| `assets/models/{player_gun,enemy_drone,turret,jammer_tower,ruin_tower,ruin_block,wreck}.glb` | Finished models, in metres, facing -Z, origin at the base (at the centre for the gun and drone). |
+
+Put stand-in shapes under a `ModelSlot` node (`core/model_slot.gd`) and set its `model_path`. The stand-ins disappear when the file exists.
+
+**Code**
+- Typed GDScript. Every script starts with a `##` description, and every variable, parameter and signal argument is explained.
+- Commit the `.uid` and `.import` files Godot generates. `.godot/` is ignored.
+
+## Who owns what
+
+| Folder | Holds |
+| --- | --- |
+| `project.godot`, `core/`, `player/`, `weapons/`, `.github/` | Main scene, shared scripts, flight, guns, web export |
+| `assets/models/`, `tools/astra/` | Models and the Astra pipeline |
+| `levels/`, `missions/` | Battlefields and missions |
+| `enemies/` | Enemies and their AI |
+| `ui/`, `audio/` | HUD, menus, sound |
