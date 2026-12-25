@@ -14,6 +14,8 @@ const SLEEP_DISTANCE: float = 160.0
 const FALL_LIMIT: float = 60.0
 ## Seconds a body stays on the ground.
 const BODY_TIME: float = 5.0
+## Ground speed in metres per second at which the "run" animation's feet do not slide.
+const RUN_ANIMATION_SPEED: float = 3.3
 
 ## Where it was placed.
 @onready var home: Vector3 = global_position
@@ -182,6 +184,9 @@ func can_shoot() -> bool:
 func _animate(title: String) -> void:
 	if animations and animations.has_animation(title) and (animations.current_animation != title or not animations.is_playing()):
 		animations.play(title, 0.15)
+	if animations:
+		# Step faster or slower with the ground speed.
+		animations.speed_scale = Vector2(velocity.x, velocity.z).length() / RUN_ANIMATION_SPEED if title == "run" else 1.0
 
 
 ## Falls over and lies there for a while.
