@@ -46,8 +46,8 @@ jobs:
 
       - name: Test
         run: |
-          # scene: each test scene in tests/.
-          for scene in tests/*_test.tscn; do
+          # scene: every scene named *_test.tscn, in any folder.
+          for scene in $(git ls-files '*_test.tscn'); do
             timeout 180 ~/godot/godot --headless --path . "res://$scene"
           done
 
