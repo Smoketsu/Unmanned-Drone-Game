@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Destroyed eight-wheeled autonomous armoured personnel carrier, 7 m long, 3 m wide, 2.6 m tall, burned out. Angular cyberpunk hull, blown-open roof hatch, buckled armour plates, two missing wheels so it sags to one corner, melted tyres on the others, a bent remote weapon mount. Scorched dark grey paint, bare rust, ash. A few faint orange embers glow inside the open hatch. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 4900,
+  "size": 1024,
+  "kind": "prop",
+  "stats": {
+    "triangles": 4892,
+    "width_m": 3.0,
+    "depth_m": 7.0,
+    "height_m": 2.6,
+    "base_z_m": 0.0,
+    "texture_used": 0.668
+  }
+}

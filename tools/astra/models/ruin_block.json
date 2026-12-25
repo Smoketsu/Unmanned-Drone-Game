@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Bombed-out low cyberpunk apartment and shop block, 18 m wide, 12 m deep, 10 m tall, three floors. The front (-Y) has a shuttered arcade and broken balconies. One end has collapsed into a rubble slope that stays inside the footprint. A blast hole at least 5 m wide and 4 m tall goes right through the building from front to back on the ground floor, so a drone can fly through. Exposed floor slabs, rebar, pipes, rooftop water tank and air conditioning units, a few windows glowing dim magenta or amber. Dirty concrete, scorched paint, rust. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 4900,
+  "size": 1024,
+  "kind": "prop",
+  "stats": {
+    "triangles": 4896,
+    "width_m": 18.0,
+    "depth_m": 12.0,
+    "height_m": 10.0,
+    "base_z_m": 0.0,
+    "texture_used": 0.694
+  }
+}
