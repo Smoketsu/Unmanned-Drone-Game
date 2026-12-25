@@ -4,6 +4,27 @@ A cyberpunk FPV drone shooter in Godot 4.8 that runs in the browser.
 
 Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
 
+## Controls
+
+| Keys | Assisted mode | Acro mode |
+| --- | --- | --- |
+| Mouse | Aim | Roll and pitch |
+| W / S | Forward / back | Throttle up / cut |
+| A / D | Left / right | Yaw |
+| Space / C or Q | Up / down | Throttle up / cut |
+| Shift | Boost | Extra thrust |
+| Left click / R | Fire / reload | Fire / reload |
+| F | Switch to acro | Switch to assisted |
+| Esc or P | Pause | Pause |
+
+A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
+
+## Build and test
+
+- Tests: `godot --headless --path . res://tests/flight_test.tscn`. It exits 0 when everything passes.
+- Web build: `mkdir -p build/web && godot --headless --path . --export-release Web`, then serve `build/web` over HTTP.
+- `.github/workflows/web.yml` does both for every pull request, and publishes `main` to GitHub Pages.
+
 ## Shared conventions
 
 **World**

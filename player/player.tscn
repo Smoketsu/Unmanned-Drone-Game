@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://weapons/gun.tscn" id="2"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.4
@@ -17,4 +18,8 @@ shape = SubResource("shape")
 [node name="Camera" type="Camera3D" parent="."]
 current = true
 fov = 95.0
+near = 0.05
 far = 1500.0
+
+[node name="Gun" parent="Camera" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, -0.34, -0.7)

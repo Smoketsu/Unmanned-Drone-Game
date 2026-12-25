@@ -47,3 +47,5 @@ signal jamming_changed(strength: float)
 
 ## enemy: the enemy that was destroyed, still valid during the signal.
 signal enemy_killed(enemy: Node3D)
+## An enemy fired one round (sound). enemy: the shooter.
+signal enemy_fired(enemy: Node3D)
