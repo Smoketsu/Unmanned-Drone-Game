@@ -21,7 +21,7 @@ A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
 
 ## Build and test
 
-- Tests: `godot --headless --path . res://tests/flight_test.tscn`. It exits 0 when everything passes.
+- Tests: run any scene named `*_test.tscn`, such as `godot --headless --path . res://tests/flight_test.tscn`. It exits 0 when everything passes.
 - Web build: `mkdir -p build/web && godot --headless --path . --export-release Web`, then serve `build/web` over HTTP.
 - `.github/workflows/web.yml` does both for every pull request, and publishes `main` to GitHub Pages.
 
@@ -53,8 +53,8 @@ A gamepad works too. No action may use Ctrl: Ctrl+W closes the browser tab.
 | --- | --- |
 | `ui/ui.tscn` | All menus and the HUD. Added at startup if it exists. Must keep working while paused. |
 | `audio/audio.tscn` | All sound. Added at startup if it exists. |
-| `enemies/enemy_drone.tscn`, `enemies/turret.tscn`, `enemies/jammer_tower.tscn` | Enemies that missions place. |
-| `assets/models/{player_gun,enemy_drone,turret,jammer_tower,ruin_tower,ruin_block,wreck}.glb` | Finished models, in metres, facing -Z, origin at the base (at the centre for the gun and drone). |
+| `enemies/enemy_drone.tscn`, `enemies/turret.tscn`, `enemies/jammer_tower.tscn`, `enemies/soldier_{rifleman,gunner,rocketeer,sniper}.tscn` | Enemies that missions place. |
+| `assets/models/{player_gun,enemy_drone,turret,jammer_tower,ruin_tower,ruin_block,wreck,soldier_*}.glb` | Finished models, in metres, facing -Z, origin at the base (at the centre for the gun and drone). |
 
 Put stand-in shapes under a `ModelSlot` node (`core/model_slot.gd`) and set its `model_path`. The stand-ins disappear when the file exists.
 
