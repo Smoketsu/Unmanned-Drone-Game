@@ -1,0 +1,198 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://missions/mission.gd" id="mission"]
+[ext_resource type="Script" path="res://missions/objective.gd" id="objective"]
+[ext_resource type="Script" path="res://missions/enemy_spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://levels/donbas.gd" id="level"]
+
+[node name="DeadAir" type="Node3D"]
+script = ExtResource("mission")
+zone = AABB(-250, -20, -270, 500, 150, 520)
+win_reason = "The front has its eyes back."
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 18, 225)
+
+[node name="Battlefield" type="Node3D" parent="."]
+script = ExtResource("level")
+
+[node name="TrenchWest" type="Marker3D" parent="."]
+position = Vector3(-120, 0, 99)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="TrenchWest"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="TrenchWest"]
+position = Vector3(-60, 0, 0)
+
+[node name="TrenchEast" type="Marker3D" parent="."]
+position = Vector3(100, 0, 99)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="TrenchEast"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="TrenchEast"]
+position = Vector3(60, 0, 0)
+
+[node name="MainStreetPatrol" type="Marker3D" parent="."]
+position = Vector3(0, 0, -20)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="MainStreetPatrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="MainStreetPatrol"]
+position = Vector3(0, 0, 90)
+
+[node name="SubstationGuard" type="Marker3D" parent="."]
+position = Vector3(150, 0, -18)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0])
+
+[node name="StreetTurret" type="Marker3D" parent="."]
+position = Vector3(-60, 0, 30)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="CityDrone" type="Marker3D" parent="."]
+position = Vector3(60, 30, -60)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([4, 4])
+
+[node name="Patrol1" type="Marker3D" parent="CityDrone"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="CityDrone"]
+position = Vector3(0, 0, 120)
+
+[node name="Patrol3" type="Marker3D" parent="CityDrone"]
+position = Vector3(120, 0, 120)
+
+[node name="Patrol4" type="Marker3D" parent="CityDrone"]
+position = Vector3(120, 0, 0)
+
+[node name="TrenchCentre" type="Marker3D" parent="."]
+position = Vector3(-15, 0, 99)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 2, 2])
+
+[node name="SideStreetPatrol" type="Marker3D" parent="."]
+position = Vector3(-120, 0, -20)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="SideStreetPatrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="SideStreetPatrol"]
+position = Vector3(0, 0, 140)
+
+[node name="PlazaGuard" type="Marker3D" parent="."]
+position = Vector3(0, 0, -180)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="PlazaGuard"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="PlazaGuard"]
+position = Vector3(0, 0, 100)
+
+[node name="SniperWest" type="Marker3D" parent="."]
+position = Vector3(-190, 12, 80)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="SniperEast" type="Marker3D" parent="."]
+position = Vector3(190, 12, 80)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="SniperBunkerWest" type="Marker3D" parent="."]
+position = Vector3(-28, 10, -255)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="SniperBunkerEast" type="Marker3D" parent="."]
+position = Vector3(28, 10, -255)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="DestroyJammers" type="Node3D" parent="."]
+script = ExtResource("objective")
+kind = 0
+text = "Destroy the jammer towers"
+
+[node name="JammerWest" type="Marker3D" parent="DestroyJammers"]
+position = Vector3(-100, 0, 75)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([6])
+
+[node name="JammerSubstation" type="Marker3D" parent="DestroyJammers"]
+position = Vector3(150, 0, -30)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([6])
+
+[node name="JammerPlaza" type="Marker3D" parent="DestroyJammers"]
+position = Vector3(0, 0, -150)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([6])
+
+[node name="KillCommandSquad" type="Node3D" parent="."]
+script = ExtResource("objective")
+kind = 0
+text = "Eliminate the command squad"
+
+[node name="CommandSquadWest" type="Marker3D" parent="KillCommandSquad"]
+position = Vector3(-14, 0, -241)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 1, 2])
+
+[node name="CommandSquadEast" type="Marker3D" parent="KillCommandSquad"]
+position = Vector3(14, 0, -241)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="BunkerTurret" type="Marker3D" parent="KillCommandSquad"]
+position = Vector3(0, 10, -262)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+is_target = false
+
+[node name="BunkerDrones" type="Marker3D" parent="KillCommandSquad"]
+position = Vector3(0, 35, -235)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([4, 4])
+is_target = false
+
+[node name="Extract" type="Node3D" parent="."]
+position = Vector3(0, 18, 215)
+script = ExtResource("objective")
+kind = 1
+text = "Get back to the extraction point"
+radius = 20.0

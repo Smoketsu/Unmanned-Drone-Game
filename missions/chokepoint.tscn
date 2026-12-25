@@ -1,0 +1,237 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://missions/mission.gd" id="mission"]
+[ext_resource type="Script" path="res://missions/objective.gd" id="objective"]
+[ext_resource type="Script" path="res://missions/enemy_spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://levels/hormuz.gd" id="level"]
+
+[node name="Chokepoint" type="Node3D"]
+script = ExtResource("mission")
+zone = AABB(-260, -20, -330, 520, 170, 650)
+win_reason = "The strait is open. The convoy is through."
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 25, 290)
+
+[node name="Battlefield" type="Node3D" parent="."]
+script = ExtResource("level")
+
+[node name="Rig1Patrol" type="Marker3D" parent="."]
+position = Vector3(-140, 16, 3)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="Rig1Patrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="Rig1Patrol"]
+position = Vector3(40, 0, 0)
+
+[node name="Patrol3" type="Marker3D" parent="Rig1Patrol"]
+position = Vector3(40, 0, 30)
+
+[node name="Patrol4" type="Marker3D" parent="Rig1Patrol"]
+position = Vector3(0, 0, 30)
+
+[node name="Rig2Patrol" type="Marker3D" parent="."]
+position = Vector3(130, 16, -27)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="Rig2Patrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="Rig2Patrol"]
+position = Vector3(-40, 0, 0)
+
+[node name="Patrol3" type="Marker3D" parent="Rig2Patrol"]
+position = Vector3(-40, 0, -30)
+
+[node name="Patrol4" type="Marker3D" parent="Rig2Patrol"]
+position = Vector3(0, 0, -30)
+
+[node name="Rig3Patrol" type="Marker3D" parent="."]
+position = Vector3(-110, 16, -207)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="Rig3Patrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="Rig3Patrol"]
+position = Vector3(40, 0, 0)
+
+[node name="Patrol3" type="Marker3D" parent="Rig3Patrol"]
+position = Vector3(40, 0, 30)
+
+[node name="Patrol4" type="Marker3D" parent="Rig3Patrol"]
+position = Vector3(0, 0, 30)
+
+[node name="Rig4Patrol" type="Marker3D" parent="."]
+position = Vector3(140, 16, -207)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="Rig4Patrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="Rig4Patrol"]
+position = Vector3(-40, 0, 0)
+
+[node name="Patrol3" type="Marker3D" parent="Rig4Patrol"]
+position = Vector3(-40, 0, -30)
+
+[node name="Patrol4" type="Marker3D" parent="Rig4Patrol"]
+position = Vector3(0, 0, -30)
+
+[node name="TankerPatrol" type="Marker3D" parent="."]
+position = Vector3(-45, 11, -102.5)
+rotation = Vector3(0, 4.7124, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 0, 1])
+
+[node name="Patrol1" type="Marker3D" parent="TankerPatrol"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="TankerPatrol"]
+position = Vector3(0, 0, -90)
+
+[node name="Rig1Sniper" type="Marker3D" parent="."]
+position = Vector3(-111, 24, 25)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="Rig1Guard" type="Marker3D" parent="."]
+position = Vector3(-133.5, 16, 15)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([2])
+
+[node name="Rig2Sniper" type="Marker3D" parent="."]
+position = Vector3(119, 24, -35)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="Rig2Guard" type="Marker3D" parent="."]
+position = Vector3(96.5, 16, -45)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([2])
+
+[node name="Rig3Sniper" type="Marker3D" parent="."]
+position = Vector3(-81, 24, -185)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="Rig3Guard" type="Marker3D" parent="."]
+position = Vector3(-103.5, 16, -195)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([2])
+
+[node name="Rig4Sniper" type="Marker3D" parent="."]
+position = Vector3(129, 24, -215)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([3])
+
+[node name="Rig4Guard" type="Marker3D" parent="."]
+position = Vector3(106.5, 16, -225)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([2])
+
+[node name="TankerBow" type="Marker3D" parent="."]
+position = Vector3(45, 11, -117.5)
+rotation = Vector3(0, 1.5708, 0)
+script = ExtResource("spawn")
+members = Array[int]([0, 0, 1, 2])
+
+[node name="Patrol1" type="Marker3D" parent="TankerBow"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="TankerBow"]
+position = Vector3(0, 0, -90)
+
+[node name="StraitDrones" type="Marker3D" parent="."]
+position = Vector3(0, 40, -40)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([4, 4])
+
+[node name="Patrol1" type="Marker3D" parent="StraitDrones"]
+position = Vector3(0, 0, 0)
+
+[node name="Patrol2" type="Marker3D" parent="StraitDrones"]
+position = Vector3(150, 0, 60)
+
+[node name="Patrol3" type="Marker3D" parent="StraitDrones"]
+position = Vector3(0, 0, 220)
+
+[node name="Patrol4" type="Marker3D" parent="StraitDrones"]
+position = Vector3(-150, 0, 90)
+
+[node name="DestroyTurrets" type="Node3D" parent="."]
+script = ExtResource("objective")
+kind = 0
+text = "Destroy the missile turrets"
+time_limit = 300.0
+timeout_reason = "The convoy sailed into live missile turrets."
+
+[node name="Rig1Turret" type="Marker3D" parent="DestroyTurrets"]
+position = Vector3(-120, 24, 20)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="Rig2Turret" type="Marker3D" parent="DestroyTurrets"]
+position = Vector3(110, 24, -40)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="Rig3Turret" type="Marker3D" parent="DestroyTurrets"]
+position = Vector3(-90, 24, -190)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="Rig4Turret" type="Marker3D" parent="DestroyTurrets"]
+position = Vector3(120, 24, -220)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="TankerTurret" type="Marker3D" parent="DestroyTurrets"]
+position = Vector3(64, 11, -110)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([5])
+
+[node name="DestroyJammer" type="Node3D" parent="."]
+script = ExtResource("objective")
+kind = 0
+text = "Destroy the jammer on the tanker bridge"
+
+[node name="BridgeJammer" type="Marker3D" parent="DestroyJammer"]
+position = Vector3(-62, 29.8, -110)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([6])
+
+[node name="Interceptors" type="Marker3D" parent="DestroyJammer"]
+position = Vector3(-60, 50, -200)
+rotation = Vector3(0, 3.1416, 0)
+script = ExtResource("spawn")
+members = Array[int]([4, 4, 4, 4])
+is_target = false
+
+[node name="Extract" type="Node3D" parent="."]
+position = Vector3(0, 25, 275)
+script = ExtResource("objective")
+kind = 1
+text = "Fly back to the convoy"
+radius = 25.0
