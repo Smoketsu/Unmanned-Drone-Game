@@ -24,6 +24,8 @@ const SIZES: Dictionary = {
 }
 ## Models whose middle is at the origin. All others stand on it.
 const CENTRED: Array[String] = ["player_drone", "player_gun", "enemy_drone"]
+## Models that levels/battlefield.gd gives collision made from their triangles.
+const SOLID: Array[String] = ["ruin_tower", "ruin_block", "wreck"]
 ## Model name -> nodes that the game turns.
 const MOVING: Dictionary = {"turret": ["Yaw", "Yaw/Pitch"], "jammer_tower": ["Spin"]}
 ## Animations every soldier must have.
@@ -88,12 +90,14 @@ func check(model: String) -> void:
 	var bytes: int = FileAccess.get_file_as_bytes(path).size()
 	print("%-18s %5d triangles  %.2f MB  %.2f x %.2f x %.2f m" % [model, triangles, bytes / 1e6, box.size.x, box.size.y, box.size.z])
 
+	# most: triangles allowed. Physics uses those of the solid models too.
+	var most: int = 3000 if soldier else 5000 if model in SOLID else 10000
 	# low, high: accepted sizes.
 	var low: Vector3 = SIZES[model][0]
 	var high: Vector3 = SIZES[model][1]
 	expect(model, box.size.clamp(low, high) == box.size, "size %s is outside %s to %s" % [box.size, low, high])
 	expect(model, bytes < 1.3e6, "file is over 1.3 MB")
-	expect(model, triangles > 0 and triangles <= (3000 if soldier else 10000), "%d triangles" % triangles)
+	expect(model, triangles > 0 and triangles <= most, "%d triangles" % triangles)
 	expect(model, materials.size() == 1 and not materials.has(null), "%d materials, should be 1" % materials.size())
 	if model in CENTRED:
 		expect(model, box.get_center().length() < 0.15, "middle is at %s, not at the origin" % box.get_center())
