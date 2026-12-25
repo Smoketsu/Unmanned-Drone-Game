@@ -17,8 +17,6 @@ const SCENES: Array[String] = [
 	"res://enemies/turret.tscn",
 	"res://enemies/jammer_tower.tscn",
 ]
-## Plain box used while an enemy scene does not exist yet.
-const STAND_IN: String = "res://missions/stand_in_enemy.tscn"
 ## Metres between members of a squad.
 const SPACING: float = 3.0
 
@@ -57,12 +55,8 @@ func spawn(parent: Node) -> Array[Node3D]:
 	var enemies: Array[Node3D] = []
 	# i: squad member.
 	for i in members.size():
-		# path: the enemy scene, or the stand-in.
-		var path: String = SCENES[members[i]]
-		if not ResourceLoader.exists(path):
-			path = STAND_IN
 		# enemy: the new enemy. It gets its place and route before it enters the tree.
-		var enemy: Node3D = (load(path) as PackedScene).instantiate()
+		var enemy: Node3D = (load(SCENES[members[i]]) as PackedScene).instantiate()
 		enemy.transform = Transform3D(global_basis, global_position + offset(i))
 		if "patrol_points" in enemy:
 			enemy.set("patrol_points", route(i))
