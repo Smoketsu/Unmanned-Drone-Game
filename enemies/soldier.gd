@@ -15,7 +15,7 @@ const FALL_LIMIT: float = 60.0
 ## Seconds a body stays on the ground.
 const BODY_TIME: float = 5.0
 ## Ground speed in metres per second at which the "run" animation's feet do not slide.
-const RUN_ANIMATION_SPEED: float = 3.3
+const RUN_ANIMATION_SPEED: float = 3.1
 
 ## Where it was placed.
 @onready var home: Vector3 = global_position
@@ -40,8 +40,8 @@ func _ready() -> void:
 	super()
 	animations = shown_model(model).find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if animations:
-		# looped: an animation that repeats; death plays once.
-		for looped in ["idle", "run", "shoot"]:
+		# looped: an animation that repeats; shoot plays once per round, death once.
+		for looped in ["idle", "run"]:
 			if animations.has_animation(looped):
 				animations.get_animation(looped).loop_mode = Animation.LOOP_LINEAR
 
@@ -179,11 +179,20 @@ func can_shoot() -> bool:
 	return super() and not moving
 
 
+## Fires, and plays the recoil from its start, fast enough to end before the next round.
+func _fire_round() -> void:
+	super()
+	if animations and animations.has_animation("shoot"):
+		animations.play("shoot", -1.0, maxf(1.0, animations.get_animation("shoot").length / burst_interval))
+		animations.seek(0.0)
+
+
 ## Plays an animation if the model has it.
 ## title: "idle", "run", "shoot" or "death".
 func _animate(title: String) -> void:
 	if animations and animations.has_animation(title) and (animations.current_animation != title or not animations.is_playing()):
-		animations.play(title, 0.15)
+		# "shoot" starts frozen on its first frame, the aiming pose; _fire_round plays it.
+		animations.play(title, 0.15, 0.0 if title == "shoot" else 1.0)
 	if animations:
 		# Step faster or slower with the ground speed.
 		animations.speed_scale = Vector2(velocity.x, velocity.z).length() / RUN_ANIMATION_SPEED if title == "run" else 1.0
