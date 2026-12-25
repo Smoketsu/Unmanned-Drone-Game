@@ -1,6 +1,6 @@
 extends Node
 ## Self-check for every mission. Run it from the project folder with:
-##   godot --headless --path . res://missions/test_missions.tscn
+##   godot --headless --path . res://missions/missions_test.tscn
 ## It checks that spawns and patrol routes are on solid, clear ground, that every
 ## mission can be won, and that running out of time or leaving the zone loses it.
 ## Exits with code 1 if anything fails.
