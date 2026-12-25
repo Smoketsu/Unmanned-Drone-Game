@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Ruined cyberpunk high-rise on a battlefield, 14 m wide, 14 m deep, 40 m tall, seen from outside by a drone flying past at 5 to 100 m. Brutalist concrete and dark steel tower with stepped setbacks, exposed ribs, balconies, air conditioning units, pipes and cable bundles running up the sides. One upper corner is blown away, showing broken floor slabs and bent rebar. Many recessed windows made as geometry, most dark or shattered, about one in eight glowing dim cyan or warm amber. Large blank flat panels on two sides. Heavy soot and water streaks. Lettering, numbers, logos and warning pictures are decals added later by the game: do not model or paint any. No ground plate or base scenery."
+  ],
+  "tris": 4900,
+  "size": 1024,
+  "kind": "prop",
+  "stats": {
+    "triangles": 4784,
+    "width_m": 14.0,
+    "depth_m": 14.0,
+    "height_m": 40.0,
+    "base_z_m": 0.0,
+    "texture_used": 0.615
+  }
+}

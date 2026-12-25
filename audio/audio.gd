@@ -8,6 +8,9 @@ const EXPLOSION: AudioStream = preload("res://audio/explosion.wav")
 ## Enemy gunfire, played where the enemy is.
 const GUN: AudioStream = preload("res://audio/gun.wav")
 
+## Pitch of the game's sounds in bullet time; 1 is unchanged, lower is deeper.
+const SLOW_PITCH: float = 0.55
+
 ## Hull points at the last health signal, to tell damage from repair.
 var last_health: float = 0.0
 ## Whether the last ammo signal was during a reload, so its sound plays once.
@@ -16,6 +19,8 @@ var was_reloading: bool = false
 var flying: bool = false
 ## Jamming at the drone, 0 to 1.
 var jamming: float = 0.0
+## Current pitch factor for the game's sounds: 1, or SLOW_PITCH in bullet time.
+var time_pitch: float = 1.0
 
 
 func _ready() -> void:
@@ -30,6 +35,7 @@ func _ready() -> void:
 	Events.player_health_changed.connect(_on_health)
 	Events.ammo_changed.connect(_on_ammo)
 	Events.jamming_changed.connect(_on_jamming)
+	Events.bullet_time_changed.connect(_on_bullet_time)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.enemy_fired.connect(_on_enemy_fired)
 
@@ -41,7 +47,7 @@ func _process(_delta: float) -> void:
 	if player and $Motor.playing:
 		# effort: 0 when hovering, 1 at 40 metres per second or more.
 		var effort: float = clampf(player.velocity.length() / 40.0, 0.0, 1.0)
-		$Motor.pitch_scale = lerpf(0.8, 1.7, effort)
+		$Motor.pitch_scale = lerpf(0.8, 1.7, effort) * time_pitch
 		$Motor.volume_db = lerpf(-20.0, -12.0, effort)
 
 
@@ -70,7 +76,7 @@ func _set_loop(speaker: AudioStreamPlayer, on: bool) -> void:
 
 ## killed: true when the shot destroyed its target; that hit sounds deeper.
 func _on_hit(killed: bool) -> void:
-	$Hit.pitch_scale = 0.6 if killed else 1.0
+	$Hit.pitch_scale = (0.6 if killed else 1.0) * time_pitch
 	$Hit.play()
 
 
@@ -98,6 +104,23 @@ func _on_jamming(strength: float) -> void:
 	_refresh_loops()
 
 
+## _charge: bullet time left. active: true while time is slowed.
+## _ready_now: whether it can start.
+func _on_bullet_time(_charge: float, active: bool, _ready_now: bool) -> void:
+	# pitch: the factor for the new state. The signal also comes for every charge change.
+	var pitch: float = SLOW_PITCH if active else 1.0
+	if pitch == time_pitch:
+		return
+	time_pitch = pitch
+	# speaker: a sound whose pitch nothing else sets.
+	for speaker: AudioStreamPlayer in [$Gun, $Static, $Hurt, $Reload]:
+		speaker.pitch_scale = pitch
+	if active:
+		$SlowIn.play()
+	elif flying:
+		$SlowOut.play()
+
+
 ## enemy: the destroyed enemy, still valid during the signal.
 func _on_enemy_killed(enemy: Node3D) -> void:
 	_play_at(EXPLOSION, enemy.global_position, randf_range(0.85, 1.15))
@@ -116,7 +139,7 @@ func _play_at(stream: AudioStream, at: Vector3, pitch: float) -> void:
 	var speaker := AudioStreamPlayer3D.new()
 	speaker.stream = stream
 	speaker.unit_size = 40.0
-	speaker.pitch_scale = pitch
+	speaker.pitch_scale = pitch * time_pitch
 	add_child(speaker)
 	speaker.global_position = at
 	speaker.finished.connect(speaker.queue_free)

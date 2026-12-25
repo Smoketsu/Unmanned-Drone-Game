@@ -1,7 +1,6 @@
 # Models
 
-Made by Astra with `tools/astra`: `player_drone`, `player_gun`, `enemy_drone`, `turret`, `jammer_tower`, `soldier_rifleman`, `soldier_gunner`.
-The others are still **stand-ins**: simple models that Astra's versions will replace under the same file names.
+Made by Astra with `tools/astra`, all but `soldier_sniper`. That one is still a **stand-in**: a simple model that Astra's version will replace under the same file name.
 Every `.glb` faces -Z, in metres. The two drones and the gun have their middle at the origin, everything else stands on it.
 
 | Model | Size (wide x tall x long, m) | What the game can use |
@@ -11,11 +10,11 @@ Every `.glb` faces -Z, in metres. The two drones and the gun have their middle a
 | `enemy_drone` | 1.25 x 0.34 x 1.14 | |
 | `turret` | 1.79 x 2.20 x 2.63 | `Yaw` turns about Y. Its child `Pitch`, 1.55 m up, turns about X. Muzzles, measured from `Pitch`: x = ±0.298, y = 0, z = -1.41 |
 | `jammer_tower` | 3.80 x 9.00 x 3.97 | `Spin` turns about Y |
-| `ruin_tower` | 14 x 40 x 14, plus rubble | A drone can fly through the open floors. |
-| `ruin_block` | 18 x 11 x 12, plus rubble | Doors at the front and the back. |
-| `wreck` | 2.7 x 2.7 x 6.7, plus a loose wheel | |
-| `soldier_rifleman`, `soldier_gunner` | about 1.8 tall | 17 bones. Animations `idle`, `run`, `shoot` 0.375 s (one round), `death`. The feet match about 3.1 m/s |
-| `soldier_rocketeer`, `soldier_sniper` | about 1.8 tall | 14 bones. Animations `idle` 2 s, `run` 0.6 s, `shoot` 0.4 s (two rounds), `death` 1.2 s. The feet match about 3.3 m/s |
+| `ruin_tower` | 14 x 40 x 14 | Closed below. Only the broken top floors are open |
+| `ruin_block` | 18 x 10 x 12 | A passage at ground level runs through it from front to back: x = -2.5 to 2.5, 3.5 m high |
+| `wreck` | 3.0 x 2.6 x 7.0 | |
+| `soldier_rifleman`, `soldier_gunner`, `soldier_rocketeer` | about 1.8 tall | 17 bones. Animations `idle`, `run` 0.625 s, `shoot` 0.375 s (one round), `death` 1.25 s. The feet match about 3.1 m/s |
+| `soldier_sniper` | about 1.8 tall | 14 bones. Animations `idle` 2 s, `run` 0.6 s, `shoot` 0.4 s (two rounds), `death` 1.2 s. The feet match about 3.3 m/s |
 
 `ruin_tower`, `ruin_block` and `wreck` have no collision shapes in the file. `levels/battlefield.gd` builds them from the
 model's own triangles, so keep each of these three under 5,000 triangles.

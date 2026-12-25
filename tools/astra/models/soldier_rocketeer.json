@@ -1,0 +1,16 @@
+{
+  "requests": [
+    "Rocketeer: medium armour in dirty olive with hazard-yellow accents, helmet with a single large glowing yellow eye lens over the right eye and a bare lower face with a respirator, backpack holding three upright rocket tubes. Weapon: shoulder rocket launcher, a fat tube 0.16 m across and 1.15 m long resting on top of the right shoulder. Only for this weapon the tube's line is x=-0.16, z=1.56, from y=0.30 at the back to y=-0.85 in front, open at both ends with a rocket nose showing in front. Its two grips hang down to the two fist points, and its sight sits left of the tube in front of the right eye. The head leans clear of the tube. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any."
+  ],
+  "tris": 2900,
+  "size": 512,
+  "kind": "soldier",
+  "stats": {
+    "triangles": 2740,
+    "width_m": 0.576,
+    "depth_m": 1.15,
+    "height_m": 1.8,
+    "base_z_m": 0.0,
+    "texture_used": 0.613
+  }
+}

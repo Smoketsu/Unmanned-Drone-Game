@@ -9,6 +9,8 @@ const CYAN: Color = Color(0.3, 0.95, 1.0)
 const RED: Color = Color(1.0, 0.25, 0.35)
 ## Objective markers.
 const AMBER: Color = Color(1.0, 0.8, 0.25)
+## Bullet time while it runs.
+const VIOLET: Color = Color(0.7, 0.5, 1.0)
 ## Gap in pixels between an off-screen marker's arrow and the screen edge.
 const MARKER_MARGIN: float = 70.0
 ## Seconds the hit marker stays visible.
@@ -24,8 +26,12 @@ var hit_left: float = 0.0
 var hit_killed: bool = false
 ## How far the crosshair is spread by firing, 1 right after a shot, fading to 0.
 var recoil: float = 0.0
+## Whether bullet time is running.
+var slowed: bool = false
+## Violet edge glow, fading to 1 in bullet time and back to 0 after it.
+var slow_glow: float = 0.0
 
-## Scanlines and damage glow.
+## Scanlines, damage glow and bullet time glow.
 @onready var overlay: ShaderMaterial = $Overlay.material
 ## Jamming effect; hidden while the link is clean.
 @onready var interference: ColorRect = $Interference
@@ -35,6 +41,7 @@ func _ready() -> void:
 	Events.player_health_changed.connect(_on_health)
 	Events.ammo_changed.connect(_on_ammo)
 	Events.jamming_changed.connect(_on_jamming)
+	Events.bullet_time_changed.connect(_on_bullet_time)
 	# acro: true in full-manual flight.
 	Events.flight_mode_changed.connect(func(acro: bool) -> void:
 		$Mode.text = "ACRO" if acro else "ASSIST")
@@ -60,6 +67,8 @@ func reset() -> void:
 	$Mode.text = "ASSIST"
 	$Objective.text = ""
 	_on_jamming(0.0)
+	_on_bullet_time(1.0, false, true)
+	slow_glow = 0.0
 	damage_glow = 0.0
 	hit_left = 0.0
 	recoil = 0.0
@@ -96,15 +105,31 @@ func _on_jamming(strength: float) -> void:
 	(interference.material as ShaderMaterial).set_shader_parameter("strength", strength)
 
 
+## charge: bullet time left, 0 to 1. active: true while time is slowed.
+## ready: true when there is enough charge to start it.
+func _on_bullet_time(charge: float, active: bool, ready: bool) -> void:
+	slowed = active
+	$BulletTimeBar.value = charge
+	$BulletTime.text = "TIME SLOWED" if active else ("BULLET TIME [E]" if ready else "RECHARGING")
+	# colour: violet while running, cyan when it can start, faded cyan when it cannot.
+	var colour: Color = VIOLET if active else (CYAN if ready else Color(CYAN, 0.45))
+	$BulletTime.add_theme_color_override("font_color", colour)
+	$BulletTimeBar.modulate = colour
+
+
 ## label: the readout to colour. on: true for warning red.
 func _warn(label: Label, on: bool) -> void:
 	label.add_theme_color_override("font_color", RED if on else CYAN)
 
 
-## delta: seconds since the last frame.
+## delta: seconds of game time since the last frame.
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	# Hit marks and glows fade in real time, also while bullet time slows the game.
+	delta /= Engine.time_scale
+	slow_glow = move_toward(slow_glow, 1.0 if slowed else 0.0, delta * 5.0)
+	overlay.set_shader_parameter("slow", slow_glow)
 	damage_glow = move_toward(damage_glow, 0.0, delta * 2.0)
 	overlay.set_shader_parameter("damage", damage_glow)
 	hit_left -= delta

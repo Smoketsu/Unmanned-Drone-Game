@@ -116,3 +116,10 @@ save("reload", reload, 0.6)
 
 t = clock(0.08)
 save("click", sweep(t, 1500, 900, 40) * np.exp(-50 * t), 0.6)
+
+t = clock(0.8)
+# slow: a deep falling tone with a hollow second voice, for bullet time starting.
+slow = (sweep(t, 700, 45, 6) + 0.5 * sweep(t, 1060, 68, 6)) * np.exp(-3 * t)
+save("slow_in", slow, 0.8)
+# Ending bullet time is the same sound backwards, so it rises.
+save("slow_out", slow[::-1], 0.6)
