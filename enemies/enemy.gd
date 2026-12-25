@@ -49,6 +49,9 @@ const BLAST_SCENE: PackedScene = preload("res://enemies/blast.tscn")
 @export var muzzle_height: float = 1.5
 ## Distance from the turning axis to the muzzle, in metres.
 @export var muzzle_reach: float = 0.7
+## Sideways distance from the middle to each barrel, in metres; rounds alternate
+## between the two. 0 means one barrel.
+@export var muzzle_side: float = 0.0
 
 @export_group("Patrol")
 ## Places to visit in a loop, in world space. Empty means stand guard.
@@ -209,7 +212,8 @@ func _fire_round() -> void:
 	# aim: direction of a perfect shot.
 	var aim: Vector3 = eye().direction_to(target)
 	# muzzle: where the round appears.
-	var muzzle: Vector3 = eye() + aim * muzzle_reach
+	var muzzle: Vector3 = eye() + aim * muzzle_reach \
+		+ aim.cross(Vector3.UP).normalized() * muzzle_side * (1.0 if rounds_left % 2 == 0 else -1.0)
 	# side: a random axis across the line of fire; turning about it gives the miss.
 	var side: Vector3 = aim.cross(Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1))).normalized()
 	if side.is_normalized():

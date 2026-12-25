@@ -56,8 +56,9 @@ burst_size = 8
 burst_interval = 0.1
 burst_pause = 2.0
 windup = 0.6
-muzzle_height = 1.7
-muzzle_reach = 1.6
+muzzle_height = 1.55
+muzzle_reach = 1.41
+muzzle_side = 0.298
 shot_color = Color(1, 0.7, 0.1, 1)
 
 [node name="Shape" type="CollisionShape3D" parent="."]
