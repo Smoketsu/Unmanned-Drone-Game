@@ -1,0 +1,17 @@
+{
+  "requests": [
+    "Sniper: lean figure in a deep pointed hood and a short ragged cloak over the shoulders and upper back, thin dark suit, light knee and shin guards, face in shadow behind a mask with one narrow glowing cyan slit. The cloak pieces belong to Bone_Chest and end above the waist, the hood to Bone_Head. Charcoal and dusty teal cloth. Weapon: very long slim railgun sniper rifle with a big scope and two thin cyan glowing rails, muzzle at y=-1.35. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any.",
+    "He reads as a thin elf, not a soldier. Make the hood rounder with only a blunt point at the back, lower and closer to the head, and let its lower edge drape 0.05 m over the cloak all round so that no gap shows at the neck. Give him normal adult muscle: thighs, shins, arms and torso about 25 percent thicker, with a slim plate vest on the chest and a thigh holster. Boots slimmer and less blocky, 0.29 m long and 0.10 m wide. Cloak edge down to z=1.02 at the back with ragged tips, still in Bone_Chest. Keep the rifle."
+  ],
+  "tris": 2900,
+  "size": 512,
+  "kind": "soldier",
+  "stats": {
+    "triangles": 2866,
+    "width_m": 0.619,
+    "depth_m": 1.549,
+    "height_m": 1.8,
+    "base_z_m": 0.0,
+    "texture_used": 0.567
+  }
+}

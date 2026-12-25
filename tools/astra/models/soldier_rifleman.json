@@ -1,16 +1,17 @@
 {
   "requests": [
-    "Rifleman: light, fast infantry. Fitted dark grey combat suit with light angular armour on chest, shoulders, forearms, thighs and shins, closed helmet with a horizontal glowing orange visor band, small radio pack, two pouches. Weapon: compact futuristic bullpup-style assault rifle, muzzle at y=-0.85. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any."
+    "Rifleman: light, fast infantry. Fitted dark grey combat suit with light angular armour on chest, shoulders, forearms, thighs and shins, closed helmet with a horizontal glowing orange visor band, small radio pack, two pouches. Weapon: compact futuristic bullpup-style assault rifle, muzzle at y=-0.85. Hostile corporate trooper. Lettering, numbers, logos and patches are decals added later by the game: do not model or paint any.",
+    "The helmet is too tall and the neck too long, so he looks like a mushroom: make the helmet 0.27 m high and 0.24 m wide, closer to the head, with a jaw guard that covers the neck, and keep his total height at 1.80 m. Broader shoulders and chest. Break up the single grey: armour plates in worn light grey, the cloth suit near black, and scuffed orange accents in the material on the shoulder plates, one thigh plate and the backpack. Boots slimmer and less blocky, 0.29 m long and 0.10 m wide."
   ],
   "tris": 2900,
   "size": 512,
   "kind": "soldier",
   "stats": {
-    "triangles": 2900,
-    "width_m": 0.593,
+    "triangles": 2888,
+    "width_m": 0.634,
     "depth_m": 1.05,
     "height_m": 1.8,
     "base_z_m": 0.0,
-    "texture_used": 0.642
+    "texture_used": 0.63
   }
 }
