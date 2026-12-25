@@ -60,7 +60,12 @@ func _city() -> void:
 			# wide: footprint, leaving at least 20 m of street.
 			var wide: Vector3 = Vector3(rng.randf_range(24, 38), tall, rng.randf_range(24, 38))
 			if rng.randf() < 0.25:
-				model("ruin_tower" if rng.randf() < 0.5 else "ruin_block", middle, rng.randi_range(0, 3) * 90.0, Vector3(14, 22, 14))
+				# quarter: rotation in degrees, in steps of 90.
+				var quarter: float = rng.randi_range(0, 3) * 90.0
+				if rng.randf() < 0.5:
+					model("ruin_tower", middle, quarter, Vector3(14, 40, 14))
+				else:
+					model("ruin_block", middle, quarter, Vector3(18, 10, 12))
 				continue
 			# shade: concrete colour.
 			var shade: Color = Color(0.13, 0.13, 0.17).lightened(rng.randf() * 0.08)
