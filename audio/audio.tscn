@@ -1,0 +1,49 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://audio/audio.gd" id="script"]
+[ext_resource type="AudioStream" path="res://audio/motor.wav" id="motor"]
+[ext_resource type="AudioStream" path="res://audio/static.wav" id="static"]
+[ext_resource type="AudioStream" path="res://audio/gun.wav" id="gun"]
+[ext_resource type="AudioStream" path="res://audio/hit.wav" id="hit"]
+[ext_resource type="AudioStream" path="res://audio/hurt.wav" id="hurt"]
+[ext_resource type="AudioStream" path="res://audio/reload.wav" id="reload"]
+[ext_resource type="AudioStream" path="res://audio/explosion.wav" id="explosion"]
+
+[node name="Audio" type="Node"]
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Motor" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("motor")
+volume_db = -20.0
+max_polyphony = 1
+
+[node name="Static" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("static")
+volume_db = -20.0
+max_polyphony = 1
+
+[node name="Gun" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("gun")
+volume_db = -11.0
+max_polyphony = 4
+
+[node name="Hit" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hit")
+volume_db = -8.0
+max_polyphony = 3
+
+[node name="Hurt" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("hurt")
+volume_db = -5.0
+max_polyphony = 2
+
+[node name="Reload" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("reload")
+volume_db = -8.0
+max_polyphony = 1
+
+[node name="Death" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("explosion")
+volume_db = 0.0
+max_polyphony = 1
