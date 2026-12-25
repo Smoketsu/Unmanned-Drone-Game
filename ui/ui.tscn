@@ -1,0 +1,359 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://ui/ui.gd" id="ui"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="hud"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="theme"]
+[ext_resource type="Shader" path="res://ui/feed_overlay.gdshader" id="feed"]
+[ext_resource type="Shader" path="res://ui/interference.gdshader" id="noise"]
+[ext_resource type="Shader" path="res://ui/menu_background.gdshader" id="grid"]
+[ext_resource type="AudioStream" path="res://audio/click.wav" id="click"]
+
+[sub_resource type="ShaderMaterial" id="feed_mat"]
+shader = ExtResource("feed")
+
+[sub_resource type="ShaderMaterial" id="noise_mat"]
+shader = ExtResource("noise")
+
+[sub_resource type="ShaderMaterial" id="grid_mat"]
+shader = ExtResource("grid")
+
+[node name="UI" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("ui")
+
+[node name="Click" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("click")
+volume_db = -8.0
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Hud" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("hud")
+
+[node name="Interference" type="ColorRect" parent="Root/Hud"]
+visible = false
+show_behind_parent = true
+material = SubResource("noise_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Overlay" type="ColorRect" parent="Root/Hud"]
+show_behind_parent = true
+material = SubResource("feed_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Objective" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -400.0
+offset_top = 28.0
+offset_right = 400.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Jammed" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -300.0
+offset_top = 120.0
+offset_right = 300.0
+offset_bottom = 156.0
+theme_override_font_sizes/font_size = 28
+text = "// LINK JAMMED //"
+horizontal_alignment = 1
+visible = false
+theme_override_colors/font_color = Color(1, 0.25, 0.35, 1)
+
+[node name="Signal" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 260.0
+offset_bottom = 56.0
+text = ""
+
+[node name="Mode" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -232.0
+offset_top = 28.0
+offset_right = -32.0
+offset_bottom = 56.0
+text = ""
+horizontal_alignment = 2
+
+[node name="Health" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 1
+anchor_right = 0
+anchor_bottom = 1
+offset_left = 32.0
+offset_top = -84.0
+offset_right = 260.0
+offset_bottom = -56.0
+text = ""
+
+[node name="HealthBar" type="ProgressBar" parent="Root/Hud"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -48.0
+offset_right = 272.0
+offset_bottom = -32.0
+mouse_filter = 2
+show_percentage = false
+
+[node name="Speed" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -240.0
+offset_top = -60.0
+offset_right = -20.0
+offset_bottom = -32.0
+text = "SPD 000 KM/H"
+horizontal_alignment = 2
+
+[node name="Altitude" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 20.0
+offset_top = -60.0
+offset_right = 240.0
+offset_bottom = -32.0
+text = "ALT 000 M"
+
+[node name="Ammo" type="Label" parent="Root/Hud"]
+layout_mode = 1
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -292.0
+offset_top = -76.0
+offset_right = -32.0
+offset_bottom = -32.0
+theme_override_font_sizes/font_size = 36
+text = ""
+horizontal_alignment = 2
+
+[node name="Menu" type="ColorRect" parent="Root"]
+material = SubResource("grid_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Root/Menu"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 80.0
+offset_top = 56.0
+offset_right = 900.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 84
+text = "UNMANNED"
+theme_override_colors/font_color = Color(1, 0.15, 0.6, 1)
+
+[node name="Subtitle" type="Label" parent="Root/Menu"]
+layout_mode = 1
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 84.0
+offset_top = 146.0
+offset_right = 900.0
+offset_bottom = 176.0
+text = "REMOTE COMBAT PILOT // SELECT A MISSION"
+
+[node name="Columns" type="HBoxContainer" parent="Root/Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 80.0
+offset_top = 210.0
+offset_right = -80.0
+offset_bottom = -50.0
+theme_override_constants/separation = 48
+
+[node name="Missions" type="ScrollContainer" parent="Root/Menu/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Root/Menu/Columns/Missions"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Info" type="VBoxContainer" parent="Root/Menu/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 24
+
+[node name="Briefing" type="Label" parent="Root/Menu/Columns/Info"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Controls" type="Label" parent="Root/Menu/Columns/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "MOUSE       steer
+W A S D     move
+SPACE       climb
+C or Q      descend
+SHIFT       boost
+LEFT CLICK  fire
+R           reload
+F           acro: mouse rolls and pitches,
+            A D yaw, W S throttle
+ESC or P    pause"
+
+[node name="Pause" type="ColorRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.04, 0.72)
+
+[node name="Box" type="VBoxContainer" parent="Root/Pause"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Pause/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Root/Pause/Box"]
+layout_mode = 2
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Root/Pause/Box"]
+layout_mode = 2
+text = "Restart mission"
+
+[node name="Menu" type="Button" parent="Root/Pause/Box"]
+layout_mode = 2
+text = "Quit to menu"
+
+[node name="Result" type="ColorRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.04, 0.72)
+
+[node name="Box" type="VBoxContainer" parent="Root/Result"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Root/Result/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "MISSION COMPLETE"
+horizontal_alignment = 1
+
+[node name="Reason" type="Label" parent="Root/Result/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Restart" type="Button" parent="Root/Result/Box"]
+layout_mode = 2
+text = "Fly again"
+
+[node name="Menu" type="Button" parent="Root/Result/Box"]
+layout_mode = 2
+text = "Mission select"

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/soldier_rifleman.tscn" id="1"]
+
+[node name="SoldierRocketeer" instance=ExtResource("1")]
+max_health = 25.0
+speed = 4.0
+sight_range = 120.0
+fire_range = 100.0
+damage = 35.0
+shot_speed = 38.0
+burst_size = 1
+burst_pause = 5.0
+windup = 1.0
+spread_degrees = 1.0
+homing = 0.9
+blast_radius = 5.0
+shot_color = Color(1, 0.3, 0.05, 1)
+
+[node name="Model" parent="."]
+model_path = "res://assets/models/soldier_rocketeer.glb"

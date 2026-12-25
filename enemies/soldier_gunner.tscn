@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/soldier_rifleman.tscn" id="1"]
+
+[node name="SoldierGunner" instance=ExtResource("1")]
+max_health = 50.0
+speed = 3.0
+turn_speed = 2.5
+damage = 2.5
+burst_size = 14
+burst_interval = 0.09
+burst_pause = 2.4
+windup = 0.7
+spread_degrees = 3.5
+
+[node name="Model" parent="."]
+model_path = "res://assets/models/soldier_gunner.glb"
+
+[node name="Body" parent="Model"]
+transform = Transform3D(1.35, 0, 0, 0, 1.05, 0, 0, 0, 1.35, 0, 0.92, 0)

@@ -46,9 +46,10 @@ jobs:
 
       - name: Test
         run: |
-          # scene: each test scene in tests/.
-          for scene in tests/*_test.tscn; do
-            timeout 180 ~/godot/godot --headless --path . "res://$scene"
+          # scene: every scene named *_test.tscn, in any folder.
+          # --fixed-fps runs the simulation as fast as it can instead of in real time.
+          for scene in $(git ls-files '*_test.tscn'); do
+            timeout 180 ~/godot/godot --headless --fixed-fps 60 --path . "res://$scene"
           done
 
       - name: Export

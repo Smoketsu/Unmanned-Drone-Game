@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/soldier_rifleman.tscn" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="red"]
+shading_mode = 0
+albedo_color = Color(1, 0.05, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="beam"]
+material = SubResource("red")
+size = Vector3(0.03, 0.03, 1)
+
+[node name="SoldierSniper" instance=ExtResource("1")]
+max_health = 15.0
+speed = 0.0
+sight_range = 180.0
+fire_range = 170.0
+damage = 22.0
+shot_speed = 320.0
+burst_size = 1
+burst_pause = 3.5
+windup = 1.4
+spread_degrees = 0.4
+shot_color = Color(1, 0.1, 0.1, 1)
+
+[node name="Model" parent="."]
+model_path = "res://assets/models/soldier_sniper.glb"
+
+[node name="Laser" type="Node3D" parent="."]
+visible = false
+
+[node name="Beam" type="MeshInstance3D" parent="Laser"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("beam")
