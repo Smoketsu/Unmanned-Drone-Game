@@ -22,4 +22,4 @@ near = 0.05
 far = 1500.0
 
 [node name="Gun" parent="Camera" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.26, -0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, -0.34, -0.7)

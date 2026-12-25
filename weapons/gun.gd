@@ -52,7 +52,7 @@ func _ready() -> void:
 	ammo = magazine_size
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color = Color(0.4, 1.0, 1.0)
-	tracer_mesh.size = Vector3(0.05, 0.05, 1.0)
+	tracer_mesh.size = Vector3(0.04, 0.04, 1.0)
 	tracer_mesh.material = glow
 	impact_mesh.radius = 0.25
 	impact_mesh.height = 0.5
@@ -148,10 +148,14 @@ func _show_tracer(from: Vector3, to: Vector3) -> void:
 	var length: float = from.distance_to(to)
 	if length < 0.1:
 		return
-	# tracer: the streak of light. It lives in the mission, so it does not follow the gun.
-	var tracer: MeshInstance3D = _add_effect(tracer_mesh, (from + to) / 2.0)
 	# direction: the way the tracer points.
 	var direction: Vector3 = (to - from) / length
+	# gap: metres left empty at the near end, so a fast drone never flies through its own tracer.
+	var gap: float = minf(1.0 + player.velocity.length() * EFFECT_TIME * 1.5, length * 0.5)
+	from += direction * gap
+	length -= gap
+	# tracer: the streak of light. It lives in the mission, so it does not follow the gun.
+	var tracer: MeshInstance3D = _add_effect(tracer_mesh, (from + to) / 2.0)
 	tracer.look_at(to, Vector3.RIGHT if absf(direction.y) > 0.99 else Vector3.UP)
 	tracer.scale.z = length
 	_add_effect(impact_mesh, to)
