@@ -36,6 +36,10 @@ func drag(finger: int, at: Vector2, step: Vector2) -> void:
 func _ready() -> void:
 	# The narrowest phone shape still sold, held sideways: 16 to 9.
 	get_window().size = Vector2i(1280, 720)
+	# Keep the test away from the real save, and start without one.
+	Campaign.save_path = "user://touch_test.cfg"
+	DirAccess.remove_absolute(Campaign.save_path)
+	Campaign.load_save()
 	# main: the whole game, started the way a player starts it.
 	var main: Node = preload("res://core/main.tscn").instantiate()
 	add_child(main)

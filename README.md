@@ -88,6 +88,14 @@ No action may use Ctrl: Ctrl+W closes the browser tab.
 - Emit the first objective after `Events.mission_started`, not in `_ready`.
 - List it in `missions/mission_list.gd`. The menu reads that list.
 
+**Campaign**
+- `core/campaign.gd` (autoload `Campaign`) holds the missions won, the kills and the bought upgrades, and saves them in `user://campaign.cfg`, which browsers keep in IndexedDB.
+- A mission unlocks when the one before it in `missions/mission_list.gd` is won.
+- The first win of a mission earns 2 points, and every 20 kills earn 1, also in lost missions. An upgrade level costs 1 point.
+- To add or tune an upgrade, edit `UPGRADES` in that file. It adds to exported numbers of `player/player.tscn`, so renaming one of those numbers means changing it there too. `tests/campaign_test.gd` checks that all of them exist.
+- Every mission must be winnable without upgrades. Tune difficulty with none bought.
+- A test that starts `core/main.tscn` must set `Campaign.save_path` first, or it changes your own save.
+
 **Files other folders load by path**
 
 | Path | What |
@@ -107,7 +115,7 @@ Put stand-in shapes under a `ModelSlot` node (`core/model_slot.gd`) and set its 
 
 | Folder | Holds |
 | --- | --- |
-| `project.godot`, `core/`, `player/`, `weapons/`, `.github/` | Main scene, shared scripts, flight, guns, web export |
+| `project.godot`, `core/`, `player/`, `weapons/`, `.github/` | Main scene, shared scripts, campaign, flight, guns, web export |
 | `assets/models/`, `tools/astra/` | Models and the Astra pipeline |
 | `levels/`, `missions/` | Battlefields and missions |
 | `enemies/` | Enemies and their AI |

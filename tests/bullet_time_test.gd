@@ -29,6 +29,10 @@ func press() -> void:
 
 
 func _ready() -> void:
+	# Keep the test away from the real save, and start without one.
+	Campaign.save_path = "user://bullet_time_test.cfg"
+	DirAccess.remove_absolute(Campaign.save_path)
+	Campaign.load_save()
 	# main: the whole game, started the way a player starts it.
 	var main: Node = preload("res://core/main.tscn").instantiate()
 	add_child(main)

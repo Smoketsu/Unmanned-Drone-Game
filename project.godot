@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Events="*res://core/events.gd"
+Campaign="*res://core/campaign.gd"
 
 [display]
 

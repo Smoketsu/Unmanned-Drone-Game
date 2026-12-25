@@ -30,14 +30,23 @@ if (document.documentElement.requestFullscreen && !document.fullscreenElement)
 var last_mission: String = ""
 ## True once the phone layout has been applied.
 var touch_layout: bool = false
+## The screen that the upgrades screen goes back to.
+var before_upgrades: Control = null
 
-## The four screens; exactly one is visible.
+## The five screens; exactly one is visible.
 @onready var hud: Control = $Root/Hud
 @onready var menu: Control = $Root/Menu
 @onready var pause: Control = $Root/Pause
 @onready var result: Control = $Root/Result
-## Holds one button per mission.
+@onready var upgrades: Control = $Root/Upgrades
+## Holds one button per mission, then the upgrades button.
 @onready var mission_buttons: VBoxContainer = $Root/Menu/Columns/Missions/List
+## Holds one button per upgrade, in the order of Campaign.UPGRADES.
+@onready var upgrade_buttons: GridContainer = $Root/Upgrades/Box/Grid
+## Open the upgrades; one on the menu and one on the result screen.
+@onready var shop_buttons: Array[Button] = [$Root/Menu/Columns/Missions/List/Shop, $Root/Result/Box/Shop]
+## Starts the mission after the one just won.
+@onready var next: Button = $Root/Result/Box/Next
 ## Shows the briefing of the mission under the mouse or keyboard focus.
 @onready var briefing: Label = $Root/Menu/Columns/Info/Briefing
 ## Resume button; its text changes while the browser hands back the mouse.
@@ -53,12 +62,27 @@ func _ready() -> void:
 	for mission in MissionList.MISSIONS:
 		# button: starts this mission.
 		var button := Button.new()
-		button.text = mission["title"]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_start.bind(mission["scene"]))
 		button.mouse_entered.connect(briefing.set_text.bind(mission["briefing"]))
 		button.focus_entered.connect(briefing.set_text.bind(mission["briefing"]))
 		mission_buttons.add_child(button)
+	mission_buttons.move_child(shop_buttons[0], -1)
+	# upgrade: one entry of the upgrade list.
+	for upgrade in Campaign.UPGRADES:
+		# button: buys one level of this upgrade.
+		var button := Button.new()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(func() -> void:
+			Campaign.buy(upgrade["id"])
+			_refresh_campaign())
+		upgrade_buttons.add_child(button)
+	# button: one of the two upgrades buttons.
+	for button in shop_buttons:
+		button.pressed.connect(_open_upgrades)
+	$Root/Upgrades/Box/Back.pressed.connect(func() -> void: _show(before_upgrades))
+	next.pressed.connect(func() -> void: _start(MissionList.MISSIONS[_mission_index() + 1]["scene"]))
 
 	resume.pressed.connect(func() -> void:
 		resume.text = "Reconnecting... click again if stuck"
@@ -131,6 +155,7 @@ func _use_touch_layout() -> void:
 	_place($Root/Menu/Subtitle, 42, 66, 700, 94)
 	_place($Root/Menu/Columns, 40, 108, -40, -12)
 	$Root/Menu/Columns/Info.add_theme_constant_override("separation", 12)
+	_place($Root/Upgrades/Box, 40, 12, -40, -12)
 	briefing.custom_minimum_size.y = 0.0
 	briefing.add_theme_font_size_override("font_size", 18)
 	$Root/Menu/Columns/Info/Controls.text = TOUCH_HELP
@@ -211,30 +236,77 @@ func _on_pause_changed(paused: bool) -> void:
 ## success: true for a win. reason: one sentence saying why it ended.
 func _on_mission_ended(success: bool, reason: String) -> void:
 	# The drone can still be shot down behind the result screen; the first result counts.
-	if result.visible:
+	if result.visible or upgrades.visible:
 		return
 	$Root/Result/Box/Title.text = "MISSION COMPLETE" if success else "SIGNAL LOST"
 	$Root/Result/Box/Title.add_theme_color_override("font_color",
 		Color(0.3, 1.0, 0.7) if success else Color(1.0, 0.25, 0.4))
-	$Root/Result/Box/Reason.text = reason
+	# earned: upgrade points this flight brought in.
+	var earned: int = Campaign.earned()
+	$Root/Result/Box/Reason.text = reason + ("\n+%d upgrade point%s" % [earned, "" if earned == 1 else "s"] if earned else "")
+	next.visible = success and _mission_index() + 1 < MissionList.MISSIONS.size()
 	_lock_result(true)
 	_show(result)
 	await get_tree().create_timer(RESULT_LOCK).timeout
 	_lock_result(false)
 	if result.visible:
-		$Root/Result/Box/Restart.grab_focus()
+		(next if next.visible else $Root/Result/Box/Restart as Button).grab_focus()
 
 
 ## locked: true to switch the result buttons off.
 func _lock_result(locked: bool) -> void:
-	$Root/Result/Box/Restart.disabled = locked
-	$Root/Result/Box/Menu.disabled = locked
+	# button: each button on the result screen.
+	for button: Button in result.find_children("*", "Button", true, false):
+		button.disabled = locked
 
 
-## screen: the screen to show; the other three are hidden.
+## Place in MissionList.MISSIONS of the last mission started, or -1.
+func _mission_index() -> int:
+	# entry: one mission of the list.
+	return MissionList.MISSIONS.find_custom(func(entry: Dictionary) -> bool: return entry["scene"] == last_mission)
+
+
+func _open_upgrades() -> void:
+	before_upgrades = menu if menu.visible else result
+	_show(upgrades)
+
+
+## Writes the current progress on every button and label that shows it.
+func _refresh_campaign() -> void:
+	# i: place in the mission list, which is also the place of its button.
+	for i in MissionList.MISSIONS.size():
+		# button: starts this mission.
+		var button: Button = mission_buttons.get_child(i)
+		button.disabled = not Campaign.is_unlocked(i)
+		button.text = MissionList.MISSIONS[i]["title"]
+		if button.disabled:
+			button.text += "\nLOCKED: win %s first" % MissionList.MISSIONS[i - 1]["title"]
+		elif Campaign.is_won(i):
+			button.text += "  [WON]"
+	# points: upgrade points ready to spend.
+	var points: int = Campaign.points()
+	# button: one of the two upgrades buttons.
+	for button in shop_buttons:
+		button.text = "Upgrades (%d to spend)" % points if points else "Upgrades"
+	$Root/Upgrades/Box/Points.text = "POINTS TO SPEND: %d" % points
+	$Root/Upgrades/Box/Rules.text = "First win of a mission: +%d. Every %d enemies destroyed: +1, even if you lose." % [
+		Campaign.WIN_POINTS, Campaign.KILLS_PER_POINT]
+	# i: place in the upgrade list, which is also the place of its button.
+	for i in Campaign.UPGRADES.size():
+		# upgrade: one entry of the list. level: how often it is bought.
+		var upgrade: Dictionary = Campaign.UPGRADES[i]
+		var level: int = Campaign.level(upgrade["id"])
+		# button: buys one level of it.
+		var button: Button = upgrade_buttons.get_child(i)
+		button.text = "%s  %d/%d\n%s" % [upgrade["title"], level, Campaign.MAX_LEVEL, upgrade["effect"]]
+		button.disabled = points == 0 or level == Campaign.MAX_LEVEL
+
+
+## screen: the screen to show; the other four are hidden.
 func _show(screen: Control) -> void:
-	# other: each of the four screens.
-	for other: Control in [hud, menu, pause, result]:
+	_refresh_campaign()
+	# other: each of the five screens.
+	for other: Control in [hud, menu, pause, result, upgrades]:
 		other.visible = other == screen
 	# Focus the first button so keyboard and gamepad work without the mouse.
 	# button: a button on the new screen.

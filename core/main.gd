@@ -43,6 +43,7 @@ func start_mission(scene_path: String) -> void:
 	mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	# player: the new drone. It is added inside the mission, so it is freed with it.
 	var player: Node3D = PLAYER_SCENE.instantiate()
+	Campaign.fit(player)
 	# spawn: where the drone starts; the mission's origin when there is no marker.
 	var spawn: Node3D = mission.get_node_or_null("PlayerSpawn")
 	if spawn:

@@ -14,6 +14,10 @@ func check(ok: bool, what: String) -> void:
 
 
 func _ready() -> void:
+	# Keep the test away from the real save, and start without one.
+	Campaign.save_path = "user://ui_test.cfg"
+	DirAccess.remove_absolute(Campaign.save_path)
+	Campaign.load_save()
 	# main: the whole game, started the way a player starts it.
 	var main: Node = preload("res://core/main.tscn").instantiate()
 	add_child(main)
@@ -23,7 +27,8 @@ func _ready() -> void:
 	# hud: the readouts under test.
 	var hud: Control = ui.hud
 	check(ui.menu.visible and not hud.visible, "game opens on the menu")
-	check(ui.mission_buttons.get_child_count() == MissionList.MISSIONS.size(), "one button per mission")
+	check(ui.mission_buttons.get_child_count() == MissionList.MISSIONS.size() + 1, "one button per mission, and the upgrades")
+	check(not ui.mission_buttons.get_child(0).disabled and ui.mission_buttons.get_child(1).disabled, "only the first mission is open")
 
 	ui.mission_buttons.get_child(0).pressed.emit()
 	await get_tree().process_frame
@@ -73,4 +78,22 @@ func _ready() -> void:
 	check(not hud.interference.visible, "restart clears the jamming")
 	ui.pause.get_node("Box/Menu").pressed.emit()
 	check(ui.menu.visible and main.mission == null, "quit returns to the menu")
+
+	# Win the first mission, spend a point, then fly the second one.
+	ui.mission_buttons.get_child(0).pressed.emit()
+	Events.mission_ended.emit(true, "Won.")
+	check(ui.next.visible and Campaign.earned() == 2, "winning offers the next mission and earns points")
+	await get_tree().create_timer(1.0).timeout
+	ui.shop_buttons[1].pressed.emit()
+	check(ui.upgrades.visible, "the result screen opens the upgrades")
+	ui.upgrade_buttons.get_child(0).pressed.emit()
+	check(Campaign.level("hull") == 1 and Campaign.points() == 1, "a click buys an upgrade")
+	ui.get_node("Root/Upgrades/Box/Back").pressed.emit()
+	check(ui.result.visible, "back returns to the result")
+	ui.next.pressed.emit()
+	await get_tree().process_frame
+	check(main.mission.name == "Chokepoint" and hud.get_node("Health").text == "HULL 125", "the next mission starts with the upgrade")
+	ui.pause.get_node("Box/Menu").pressed.emit()
+	check(not ui.mission_buttons.get_child(1).disabled and ui.mission_buttons.get_child(2).disabled, "the menu opens the second mission only")
+	DirAccess.remove_absolute(Campaign.save_path)
 	get_tree().quit(1 if failures else 0)
