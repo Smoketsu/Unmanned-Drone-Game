@@ -70,12 +70,30 @@ func _ready() -> void:
 	Input.action_release("move_back")
 	check(drone.velocity.y < -5.0, "acro falls with the throttle cut")
 	drone.velocity = Vector3.ZERO
-	drone.rotate_x(-0.7)
+	drone.pitch = -0.7
 	Input.action_press("move_forward")
 	await steps(60)
 	Input.action_release("move_forward")
 	check(drone.velocity.z < -5.0, "acro pitched down flies forward")
 	drone.queue_free()
+
+	# manual: true for acro. Neither mode may flip, however far the player drags.
+	for manual: bool in [false, true]:
+		drone = spawn(Vector3(0, 500, 0))
+		drone.acro = manual
+		# upright: smallest upward part of the drone's own up direction; below 0 is upside down.
+		var upright: float = 1.0
+		# pull: a drag in mouse pixels per step, along each axis and diagonally.
+		for pull: Vector2 in [Vector2(60, 0), Vector2(0, 60), Vector2(-60, -60)]:
+			# _i: step counter, unused.
+			for _i in 90:
+				drone.mouse_step += pull
+				await steps(1)
+				upright = minf(upright, drone.basis.y.y)
+		check(upright > 0.2, "%s never flips over" % ("acro" if manual else "assisted"))
+		await steps(240)
+		check(absf(drone.bank) < 0.05, "%s rolls back to level" % ("acro" if manual else "assisted"))
+		drone.queue_free()
 
 	drone = spawn(Vector3(0, 50, 0))
 	# gun: the drone's weapon.

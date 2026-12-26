@@ -36,6 +36,7 @@ On a phone, held sideways:
 
 - The browser gives gyro data only over HTTPS, and iPhones ask for permission first. `ui/tilt_aim.gd` explains how.
 - iPhone Safari has no full screen for games. Share > Add to Home Screen opens the game without the browser bars.
+- Neither flight mode can flip the drone. `MAX_PITCH`, `acro_max_roll` and `acro_leveling` in `player/player.gd` set how far it leans and how fast acro rolls back to level.
 - To add a touch button, add a line to `BUTTONS` in `ui/touch_controls.gd`. A button stays hidden until its input action exists.
 
 No action may use Ctrl: Ctrl+W closes the browser tab.

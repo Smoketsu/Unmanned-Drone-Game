@@ -3,8 +3,8 @@ extends CharacterBody3D
 ## The player's drone: two flight modes, hull damage, crash damage and jamming.
 ##
 ## Assisted mode (default): the mouse aims, WASD moves, and the drone holds its
-## height by itself. Acro mode: real FPV rules. Thrust only pushes along the
-## drone's own up direction, gravity is on, and nothing levels it for you.
+## height by itself. Acro mode: FPV rules. Thrust only pushes along the drone's own
+## up direction and gravity is on. Neither mode can turn the drone upside down.
 
 ## Sent once, when the hull reaches zero.
 signal died
@@ -29,7 +29,7 @@ signal died
 ## How quickly velocity follows the stick, per second. Lower drifts more.
 @export var response: float = 3.5
 ## Largest cosmetic lean in radians when turning or strafing.
-@export var max_bank: float = 0.55
+@export var max_bank: float = 0.3
 
 @export_group("Acro flight")
 ## Downward acceleration in m/s².
@@ -42,6 +42,10 @@ signal died
 @export var acro_drag: float = 0.55
 ## Upward camera tilt in radians, so level sight means forward flight.
 @export var acro_camera_tilt: float = 0.4
+## Largest roll to either side in radians. Keep it well under PI / 2, or the drone flips.
+@export var acro_max_roll: float = 0.9
+## How quickly the roll returns to level by itself, per second.
+@export var acro_leveling: float = 1.2
 
 @export_group("Look")
 ## Radians turned per pixel of mouse movement.
@@ -53,8 +57,8 @@ signal died
 ## Degrees added to the field of view at boost_speed.
 @export var speed_fov: float = 14.0
 
-## Largest pitch up or down in assisted mode, in radians.
-const MAX_PITCH: float = 1.45
+## Largest pitch up or down in both modes, in radians.
+const MAX_PITCH: float = 1.05
 ## Browsers sometimes report one huge jump; longer mouse steps (pixels) are cut to this.
 const MAX_MOUSE_STEP: float = 250.0
 ## How hard full jamming twists the drone, in radians per second.
@@ -68,11 +72,11 @@ var unhurt_time: float = 0.0
 var acro: bool = false
 ## False once the mission is over: no input and no more damage.
 var active: bool = true
-## Assisted-mode heading in radians.
+## Heading in radians.
 var yaw: float = 0.0
-## Assisted-mode pitch in radians.
+## Pitch in radians.
 var pitch: float = 0.0
-## Current cosmetic lean in radians.
+## Current lean to the side in radians: cosmetic in assisted mode, real roll in acro.
 var bank: float = 0.0
 ## Mouse movement in pixels since the last physics step.
 var mouse_step: Vector2 = Vector2.ZERO
@@ -121,7 +125,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		mouse_step += event.relative.limit_length(MAX_MOUSE_STEP)
 	elif event.is_action_pressed("toggle_acro") and active:
 		acro = not acro
-		_read_heading()
 		Events.flight_mode_changed.emit(acro)
 
 
@@ -187,10 +190,10 @@ func _fly_assisted(look: Vector2, stick: Vector3, boosting: bool, delta: float) 
 ## Same parameters as _fly_assisted. The mouse rolls and pitches, A and D yaw,
 ## W and S are the throttle.
 func _fly_acro(look: Vector2, stick: Vector3, boosting: bool, delta: float) -> void:
-	basis = (basis
-			* Basis(Vector3.UP, -stick.x * stick_rate * delta / Engine.time_scale)
-			* Basis(Vector3.RIGHT, look.y)
-			* Basis(Vector3.BACK, -look.x)).orthonormalized()
+	yaw = wrapf(yaw - stick.x * stick_rate * delta / Engine.time_scale, -PI, PI)
+	pitch = clampf(pitch + look.y, -MAX_PITCH, MAX_PITCH)
+	bank = clampf(bank * exp(-acro_leveling * delta) - look.x, -acro_max_roll, acro_max_roll)
+	basis = Basis.from_euler(Vector3(pitch, yaw, bank))
 	# throttle: -1 cuts the motors, 0 hovers when level, 1 is full power.
 	var throttle: float = clampf(stick.y - stick.z, -1.0, 1.0)
 	# thrust: motor acceleration in m/s².
@@ -239,7 +242,7 @@ func _update_jamming() -> void:
 		Events.jamming_changed.emit(jamming)
 
 
-## Takes assisted-mode heading from the current attitude, so switching never snaps the view round.
+## Takes the heading from the attitude the mission spawned the drone with.
 func _read_heading() -> void:
 	# angles: pitch, yaw and roll in radians.
 	var angles: Vector3 = basis.get_euler()

@@ -171,7 +171,7 @@ func _use_touch_layout() -> void:
 	_place(hud.get_node("HealthBar"), 32, 78, 212, 90)
 	_place(hud.get_node("BulletTime"), 32, 96, 212, 124)
 	_place(hud.get_node("BulletTimeBar"), 32, 128, 212, 138)
-	_place(hud.get_node("Mode"), -244, 26, -164, 54)
+	_place(hud.get_node("Mode"), -174, 26, -88, 54)
 	_place(hud.get_node("Ammo"), -260, 80, -20, 116)
 	hud.get_node("Ammo").add_theme_font_size_override("font_size", 28)
 	_place(hud.get_node("Ordnance"), -260, 116, -20, 142)

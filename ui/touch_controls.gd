@@ -32,7 +32,8 @@ const BUTTONS: Array[Dictionary] = [
 	{"action": &"missile", "label": "MSL", "corner": Vector2(1, 1), "at": Vector2(-238, -230), "radius": 34.0, "tap": false},
 	{"action": &"bomb", "label": "BOMB", "corner": Vector2(1, 1), "at": Vector2(-142, -238), "radius": 34.0, "tap": false},
 	{"action": &"next_target", "label": "NEXT", "corner": Vector2(1, 1), "at": Vector2(-346, -104), "radius": 32.0, "tap": false},
-	{"action": &"toggle_acro", "label": "MODE", "corner": Vector2(1, 0), "at": Vector2(-124, 42), "radius": 30.0, "tap": true},
+	# Kept away from the pause button, so a hurried thumb does not change the flight mode.
+	{"action": &"toggle_acro", "label": "MODE", "corner": Vector2(1, 0), "at": Vector2(-210, 42), "radius": 30.0, "tap": true},
 	{"action": &"pause", "label": "II", "corner": Vector2(1, 0), "at": Vector2(-46, 42), "radius": 30.0, "tap": true},
 ]
 
