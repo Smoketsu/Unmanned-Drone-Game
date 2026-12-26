@@ -12,6 +12,8 @@ const LOOK_INTERVAL: float = 0.2
 const ALERT_TIME: float = 6.0
 ## Largest angle in radians between the facing and the player that still allows firing.
 const AIM_TOLERANCE: float = 0.15
+## How many times further than normal an anti-air weapon reaches when the player is in the gunship.
+const ANTI_AIR_REACH: float = 3.0
 ## Explosion shown when a machine is destroyed or a rocket goes off.
 const BLAST_SCENE: PackedScene = preload("res://enemies/blast.tscn")
 
@@ -43,6 +45,8 @@ const BLAST_SCENE: PackedScene = preload("res://enemies/blast.tscn")
 @export var homing: float = 0.0
 ## Explosion radius in metres. 0 means only a direct hit does damage.
 @export var blast_radius: float = 0.0
+## True for weapons that can also reach the gunship. Everyone else can only run from it.
+@export var anti_air: bool = false
 ## Colour of the rounds.
 @export var shot_color: Color = Color(1.0, 0.45, 0.15)
 ## Height of the muzzle and eyes above the origin, in metres.
@@ -91,9 +95,7 @@ func take_damage(amount: float) -> void:
 		return
 	health -= amount
 	if health > 0.0:
-		if is_instance_valid(player):
-			last_seen = player.global_position
-			alert_left = ALERT_TIME
+		alarm()
 		return
 	died.emit()
 	Events.enemy_killed.emit(self)
@@ -103,6 +105,25 @@ func take_damage(amount: float) -> void:
 	collision_layer = 0
 	set_physics_process(false)
 	_die()
+
+
+## Makes it hunt the player as if it had just seen them, for instance after an explosion nearby.
+func alarm() -> void:
+	if is_instance_valid(player):
+		last_seen = player.global_position
+		alert_left = ALERT_TIME
+
+
+## True while the player is in the gunship, far above.
+func player_is_high() -> bool:
+	return player is Player and player.gunship.on
+
+
+## distance: sight_range or fire_range. Returns how far that is against the player right now.
+func reach(distance: float) -> float:
+	if not player_is_high():
+		return distance
+	return distance * ANTI_AIR_REACH if anti_air else 0.0
 
 
 ## delta: seconds since the last physics step.
@@ -134,7 +155,7 @@ func _look() -> void:
 			sees_player = false
 			return
 	player_distance = global_position.distance_to(player.global_position)
-	sees_player = player_distance < sight_range and is_clear(eye(), player.global_position)
+	sees_player = player_distance < reach(sight_range) and is_clear(eye(), player.global_position)
 	if sees_player:
 		last_seen = player.global_position
 		alert_left = ALERT_TIME
@@ -185,7 +206,7 @@ func turn_towards(node: Node3D, target: Vector3, delta: float) -> void:
 
 ## Override to add conditions, such as standing still.
 func can_shoot() -> bool:
-	return sees_player and player_distance < fire_range and aim_error < AIM_TOLERANCE
+	return sees_player and player_distance < reach(fire_range) and aim_error < AIM_TOLERANCE
 
 
 ## Runs the weapon: take aim, fire the burst, pause.

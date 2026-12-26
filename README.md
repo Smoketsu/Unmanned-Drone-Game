@@ -19,9 +19,23 @@ Run it: open the folder in Godot 4.8 and press F5, or `godot --path .`.
 | T | Next target | Next target |
 | E or right click | Bullet time on / off | Bullet time on / off |
 | F | Switch to acro | Switch to assisted |
+| X | Go up to the gunship | Go up to the gunship |
 | Esc or P | Pause | Pause |
 
 A gamepad works too.
+
+At the gunship's cannons:
+
+| Keys | Touch | What it does |
+| --- | --- | --- |
+| Mouse | Drag | Move the crosshair. Past the edge it pulls the whole circle along |
+| W A S D, Shift | Left thumb | Move the circle, faster |
+| Left click | FIRE | Fire the cannon in use |
+| 1 / 2 / 3, or T for the next | 25 MM / 40 MM / 105 MM | Pick a cannon |
+| R | LOAD | Reload early |
+| X (d-pad up on a gamepad) | DRONE | Back to the drone, under the gunship |
+
+The menu button FLY chooses where missions start.
 
 On a phone, held sideways:
 
@@ -44,7 +58,8 @@ No action may use Ctrl: Ctrl+W closes the browser tab.
 ## Build and test
 
 - Tests: run any scene named `*_test.tscn`, such as `godot --headless --fixed-fps 60 --path . res://tests/flight_test.tscn`. It exits 0 when everything passes.
-- Sounds: `python3 audio/generate_sounds.py` makes every file in `audio/` from maths (needs numpy), so no outside sound licence applies. The font is Share Tech Mono, under the SIL Open Font License in `ui/share_tech_mono_LICENSE.txt`.
+- Radio voices: `audio/generate_radio.py` makes `audio/radio/` with Kokoro, a voice model under the Apache 2.0 licence. The file says how to run it.
+- Sounds: `python3 audio/generate_sounds.py` makes every `.wav` in `audio/` from maths (needs numpy), so no outside sound licence applies. The font is Share Tech Mono, under the SIL Open Font License in `ui/share_tech_mono_LICENSE.txt`.
 - Web build: `mkdir -p build/web && godot --headless --path . --export-release Web`, then serve `build/web` over HTTP.
 - `.github/workflows/web.yml` does both for every pull request, and publishes `main` to GitHub Pages.
 
@@ -78,6 +93,15 @@ No action may use Ctrl: Ctrl+W closes the browser tab.
 - Rounds, missiles and bombs are one script, `weapons/projectile.gd`. Their numbers are in `round.tscn`, `missile.tscn` and `bomb.tscn`. Magazine, capacity and refill times are in `gun.gd` and `player/player.tscn`.
 - The player's own explosions do not hurt the player.
 - An enemy is aimed at through its child named `Shape`; without one, at its origin.
+
+**Gunship**
+- `player/gunship.gd` flies the player around a circle 190 m up while it is on, and rests the drone's own weapons. The cannons (shell speed, clip, reload, zoom, spread, shake) are in `GUNS` there; damage and explosion sizes are in `weapons/shell_25.tscn`, `shell_40.tscn` and `shell_105.tscn`.
+- `player.gunship.on` tells whether the player is up there. `Events.gunship_changed` tells when that changes.
+- Missions must ask `player.post()` and `player.is_near()` where the player is, because the gunship counts by the ground it circles and looks at.
+- The picture is `ui/thermal.gdshader`. Enemies are drawn pure green and fire is orange, and it turns those two colours white. Neon boxes go grey through `cold` in `levels/blocks.gdshader`; anything else that glows orange will look hot.
+- Only enemies with `anti_air` (turrets and rocketeers) can shoot at it. The others run when shells land near them.
+- `audio/radio.gd` decides what the crew says. Its `LINES` must match those in `audio/generate_radio.py`.
+- Upgrades change the drone only.
 
 **Speed and difficulty**
 - The drone flies at 40 m/s and boosts to 70 m/s (`player/player.gd`).

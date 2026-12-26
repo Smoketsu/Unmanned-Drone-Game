@@ -36,7 +36,10 @@ func _look() -> void:
 func _move(delta: float) -> void:
 	# goal: where to fly to.
 	var goal: Vector3 = home
-	if is_alert():
+	# The gunship is far out of its reach, so there it keeps to its patrol.
+	# hunting: whether it is after the player.
+	var hunting: bool = is_alert() and not player_is_high()
+	if hunting:
 		# centre: what it circles, the player or the place it was last seen.
 		var centre: Vector3 = player.global_position if sees_player else last_seen
 		# bearing: level direction from the centre to this drone, moved on around the circle.
@@ -53,7 +56,7 @@ func _move(delta: float) -> void:
 			patrol_index = (patrol_index + 1) % patrol_points.size()
 	# offset: the way still to go.
 	var offset: Vector3 = goal - global_position
-	if not is_alert() and offset.length() > 2.0:
+	if not hunting and offset.length() > 2.0:
 		turn_towards(self, goal, delta)
 	# wanted: velocity to reach; calm drones cruise at half speed.
 	var wanted: Vector3 = offset.limit_length(speed if is_alert() else speed * 0.5) + separation

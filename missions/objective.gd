@@ -56,7 +56,9 @@ func advance(delta: float, player: Node3D) -> bool:
 	elapsed += delta
 	_spawn_due()
 	# inside: true while the drone is in the zone.
-	var inside: bool = player != null and player.global_position.distance_to(global_position) <= radius
+	# A gunship counts by where it looks, not by where it is.
+	var inside: bool = player != null and (player.is_near(global_position, radius) if player is Player
+		else player.global_position.distance_to(global_position) <= radius)
 	match kind:
 		Kind.DESTROY:
 			# Also drop targets that vanished without a died signal, or the step could never end.

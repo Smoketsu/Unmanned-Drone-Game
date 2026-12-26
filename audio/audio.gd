@@ -1,7 +1,7 @@
 extends Node
 ## All game sound, driven by the Events signals. Browsers stay silent until the
 ## first click, which is always a menu button, so nothing extra is needed here.
-## Every file is made by generate_sounds.py.
+## Every file is made by generate_sounds.py; radio.gd plays the gunship crew's voices.
 
 ## Played where an enemy is destroyed, and for the player's own drone.
 const EXPLOSION: AudioStream = preload("res://audio/explosion.wav")
@@ -19,6 +19,8 @@ var was_reloading: bool = false
 var flying: bool = false
 ## Jamming at the drone, 0 to 1.
 var jamming: float = 0.0
+## True while the player is in the gunship rather than the drone.
+var in_gunship: bool = false
 ## Current pitch factor for the game's sounds: 1, or SLOW_PITCH in bullet time.
 var time_pitch: float = 1.0
 
@@ -32,8 +34,19 @@ func _ready() -> void:
 	Events.pause_changed.connect(func(_paused: bool) -> void: _refresh_loops())
 	Events.player_fired.connect($Gun.play)
 	Events.ordnance_fired.connect(_on_ordnance_fired)
-	# at: where one of the player's missiles or bombs exploded.
-	Events.player_blast.connect(func(at: Vector3) -> void: _play_at(EXPLOSION, at, randf_range(0.65, 0.75)))
+	Events.player_blast.connect(_on_player_blast)
+	# on: true when the player takes the gunship's cannons.
+	Events.gunship_changed.connect(func(on: bool) -> void:
+		in_gunship = on
+		_refresh_loops())
+	# gun: which cannon fired, 0 for the smallest.
+	Events.gunship_fired.connect(func(gun: int) -> void:
+		# speaker: that cannon's sound. No two shots are quite alike.
+		var speaker: AudioStreamPlayer = [$Cannon25, $Cannon40, $Cannon105][gun]
+		speaker.pitch_scale = randf_range(0.95, 1.05)
+		speaker.play())
+	# _gun: which cannon finished reloading, not needed here.
+	Events.gunship_loaded.connect(func(_gun: int) -> void: $Breech.play())
 	# target: the enemy now locked, or null when the lock is lost, which is silent.
 	Events.target_locked.connect(func(target: Node3D) -> void:
 		if target:
@@ -69,7 +82,8 @@ func _set_flying(now_flying: bool) -> void:
 func _refresh_loops() -> void:
 	# running: whether the player is flying right now.
 	var running: bool = flying and not get_tree().paused
-	_set_loop($Motor, running)
+	_set_loop($Motor, running and not in_gunship)
+	_set_loop($Engines, running and in_gunship)
 	_set_loop($Static, running and jamming > 0.01)
 
 
@@ -86,6 +100,17 @@ func _on_ordnance_fired(kind: StringName) -> void:
 	# speaker: the launch sound of that kind.
 	var speaker: AudioStreamPlayer = $Missile if kind == &"missile" else $Bomb
 	speaker.play()
+
+
+## at: where one of the player's missiles, bombs or shells exploded. radius: its size in metres.
+func _on_player_blast(at: Vector3, radius: float) -> void:
+	if not in_gunship:
+		_play_at(EXPLOSION, at, randf_range(0.65, 0.75))
+		return
+	# From high above only the bass arrives; a bigger explosion is louder and deeper.
+	$Rumble.volume_db = -9.0 if radius < 10.0 else 1.0
+	$Rumble.pitch_scale = randf_range(1.35, 1.6) if radius < 10.0 else randf_range(0.85, 0.95)
+	$Rumble.play()
 
 
 ## killed: true when the shot destroyed its target; that hit sounds deeper.

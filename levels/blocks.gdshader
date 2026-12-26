@@ -2,6 +2,9 @@
 // and neon. One material and one MultiMesh draw the whole city in one call.
 shader_type spatial;
 
+// 1 while the gunship's thermal camera is on: lamps and colours give off no heat, so they turn grey and dim.
+uniform float cold : hint_range(0.0, 1.0) = 0.0;
+
 // Position on the box in metres, measured from its centre.
 varying vec3 local_metres;
 // Face direction before rotation, used to pick which two axes windows use.
@@ -54,4 +57,8 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, vec3(0.01, 0.015, 0.03), pane * 0.8);
 		EMISSION += tint * pane * step(dice, look.x) * 1.3;
 	}
+	// weights: how much each colour counts for the grey.
+	vec3 weights = vec3(0.3, 0.5, 0.2);
+	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, weights)), cold);
+	EMISSION = mix(EMISSION, vec3(dot(EMISSION, weights)) * 0.2, cold);
 }

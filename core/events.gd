@@ -51,8 +51,20 @@ signal target_locked(target: Node3D)
 signal ordnance_changed(kind: StringName, left: int, capacity: int)
 ## The player launched one (sound). kind: &"missile" or &"bomb".
 signal ordnance_fired(kind: StringName)
-## One of the player's missiles or bombs exploded (sound). at: world position.
-signal player_blast(at: Vector3)
+## One of the player's missiles, bombs or shells exploded (sound, dust). at: world position.
+## radius: size of the explosion in metres.
+signal player_blast(at: Vector3, radius: float)
+
+# --- Gunship ----------------------------------------------------------------
+
+## on: true when the player takes the gunship's cannons, false when back in the drone.
+signal gunship_changed(on: bool)
+## A cannon fired one shell (sound). gun: its place in Gunship.GUNS.
+signal gunship_fired(gun: int)
+## A cannon finished reloading (sound). gun: its place in Gunship.GUNS.
+signal gunship_loaded(gun: int)
+## Radio -> HUD. The gunship's crew says something. text: the words, for the subtitle.
+signal radio_said(text: String)
 
 # --- Enemies ----------------------------------------------------------------
 

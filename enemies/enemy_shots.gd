@@ -85,7 +85,7 @@ func add_shot(from: Vector3, shot_velocity: Vector3, shooter: Enemy) -> void:
 	shot.damage = shooter.damage * DAMAGE_SCALE
 	shot.homing = shooter.homing
 	shot.blast_radius = shooter.blast_radius
-	shot.life = shooter.fire_range * REACH / shooter.shot_speed
+	shot.life = shooter.reach(shooter.fire_range) * REACH / shooter.shot_speed
 	multimesh.set_instance_color(shots.size(), shooter.shot_color)
 	shots.append(shot)
 

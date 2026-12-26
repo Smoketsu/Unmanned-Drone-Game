@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://ui/ui.gd" id="ui"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="hud"]
@@ -7,10 +7,15 @@
 [ext_resource type="Shader" path="res://ui/feed_overlay.gdshader" id="feed"]
 [ext_resource type="Shader" path="res://ui/interference.gdshader" id="noise"]
 [ext_resource type="Shader" path="res://ui/menu_background.gdshader" id="grid"]
+[ext_resource type="Script" path="res://ui/gunship_hud.gd" id="gunship"]
+[ext_resource type="Shader" path="res://ui/thermal.gdshader" id="thermal"]
 [ext_resource type="AudioStream" path="res://audio/click.wav" id="click"]
 
 [sub_resource type="ShaderMaterial" id="feed_mat"]
 shader = ExtResource("feed")
+
+[sub_resource type="ShaderMaterial" id="thermal_mat"]
+shader = ExtResource("thermal")
 
 [sub_resource type="ShaderMaterial" id="noise_mat"]
 shader = ExtResource("noise")
@@ -48,6 +53,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("hud")
+
+[node name="Thermal" type="ColorRect" parent="Root/Hud"]
+visible = false
+show_behind_parent = true
+material = SubResource("thermal_mat")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Interference" type="ColorRect" parent="Root/Hud"]
 visible = false
@@ -227,6 +244,17 @@ offset_bottom = -84.0
 text = ""
 horizontal_alignment = 2
 
+[node name="Gunship" type="Control" parent="Root/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("gunship")
+
 [node name="Touch" type="Control" parent="Root/Hud"]
 visible = false
 layout_mode = 1
@@ -307,6 +335,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 24
 
+[node name="Craft" type="Button" parent="Root/Menu/Columns/Info"]
+layout_mode = 2
+
 [node name="Tilt" type="Button" parent="Root/Menu/Columns/Info"]
 visible = false
 layout_mode = 2
@@ -332,6 +363,8 @@ T           next target
 E           bullet time, or right click
 F           acro: mouse rolls and pitches,
             A D yaw, W S throttle
+X           gunship: 1 2 3 pick a cannon,
+            W A S D move the circle
 ESC or P    pause"
 
 [node name="Pause" type="ColorRect" parent="Root"]

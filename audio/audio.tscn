@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://audio/audio.gd" id="script"]
 [ext_resource type="AudioStream" path="res://audio/motor.wav" id="motor"]
@@ -13,6 +13,14 @@
 [ext_resource type="AudioStream" path="res://audio/missile.wav" id="missile"]
 [ext_resource type="AudioStream" path="res://audio/bomb.wav" id="bomb"]
 [ext_resource type="AudioStream" path="res://audio/lock.wav" id="lock"]
+
+[ext_resource type="Script" path="res://audio/radio.gd" id="radio"]
+[ext_resource type="AudioStream" path="res://audio/engines.wav" id="engines"]
+[ext_resource type="AudioStream" path="res://audio/cannon_25.wav" id="cannon_25"]
+[ext_resource type="AudioStream" path="res://audio/cannon_40.wav" id="cannon_40"]
+[ext_resource type="AudioStream" path="res://audio/cannon_105.wav" id="cannon_105"]
+[ext_resource type="AudioStream" path="res://audio/rumble.wav" id="rumble"]
+[ext_resource type="AudioStream" path="res://audio/breech.wav" id="breech"]
 
 [node name="Audio" type="Node"]
 process_mode = 3
@@ -77,3 +85,37 @@ max_polyphony = 2
 stream = ExtResource("lock")
 volume_db = -14.0
 max_polyphony = 1
+
+[node name="Engines" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("engines")
+volume_db = -15.0
+max_polyphony = 1
+
+[node name="Cannon25" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("cannon_25")
+volume_db = -9.0
+max_polyphony = 5
+
+[node name="Cannon40" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("cannon_40")
+volume_db = -4.0
+max_polyphony = 3
+
+[node name="Cannon105" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("cannon_105")
+volume_db = 1.0
+max_polyphony = 2
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("rumble")
+volume_db = -4.0
+max_polyphony = 4
+
+[node name="Breech" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("breech")
+volume_db = -9.0
+max_polyphony = 2
+
+[node name="Radio" type="AudioStreamPlayer" parent="."]
+volume_db = -3.0
+script = ExtResource("radio")

@@ -18,6 +18,7 @@ MSL / BOMB   missile, bomb
 NEXT         next target
 SLOW         bullet time
 MODE         assisted or acro
+GUNSHIP      take the cannons high above
 TILT AIM     turn the phone to aim"
 ## Asks Android for full screen and a sideways picture. iPhones support neither and skip it.
 const GO_LANDSCAPE: String = """
@@ -53,6 +54,8 @@ var before_upgrades: Control = null
 @onready var resume: Button = $Root/Pause/Box/Resume
 ## Switches gyro aiming; one on the menu and one on the pause screen.
 @onready var tilt_buttons: Array[Button] = [$Root/Menu/Columns/Info/Tilt, $Root/Pause/Box/Tilt]
+## Chooses whether missions start in the drone or at the gunship's cannons.
+@onready var craft: Button = $Root/Menu/Columns/Info/Craft
 ## Covers everything while a phone is held upright.
 @onready var rotate: Button = $Root/Rotate
 
@@ -83,6 +86,10 @@ func _ready() -> void:
 		button.pressed.connect(_open_upgrades)
 	$Root/Upgrades/Box/Back.pressed.connect(func() -> void: _show(before_upgrades))
 	next.pressed.connect(func() -> void: _start(MissionList.MISSIONS[_mission_index() + 1]["scene"]))
+
+	craft.pressed.connect(func() -> void:
+		Gunship.preferred = not Gunship.preferred
+		_refresh_campaign())
 
 	resume.pressed.connect(func() -> void:
 		resume.text = "Reconnecting... click again if stuck"
@@ -154,12 +161,12 @@ func _use_touch_layout() -> void:
 	$Root/Menu/Title.add_theme_font_size_override("font_size", 48)
 	_place($Root/Menu/Subtitle, 42, 66, 700, 94)
 	_place($Root/Menu/Columns, 40, 108, -40, -12)
-	$Root/Menu/Columns/Info.add_theme_constant_override("separation", 12)
+	$Root/Menu/Columns/Info.add_theme_constant_override("separation", 8)
 	_place($Root/Upgrades/Box, 40, 12, -40, -12)
 	briefing.custom_minimum_size.y = 0.0
-	briefing.add_theme_font_size_override("font_size", 18)
+	briefing.add_theme_font_size_override("font_size", 16)
 	$Root/Menu/Columns/Info/Controls.text = TOUCH_HELP
-	$Root/Menu/Columns/Info/Controls.add_theme_font_size_override("font_size", 16)
+	$Root/Menu/Columns/Info/Controls.add_theme_font_size_override("font_size", 14)
 	# The bottom corners belong to the thumbs, so hull and ammo move to the top.
 	# readout: a HUD node that hangs from the bottom of the screen.
 	for readout: Control in [hud.get_node("Health"), hud.get_node("HealthBar"), hud.get_node("Ammo"), hud.get_node("Ordnance"),
@@ -283,6 +290,7 @@ func _refresh_campaign() -> void:
 			button.text += "\nLOCKED: win %s first" % MissionList.MISSIONS[i - 1]["title"]
 		elif Campaign.is_won(i):
 			button.text += "  [WON]"
+	craft.text = "FLY: GUNSHIP (tap for drone)" if Gunship.preferred else "FLY: DRONE (tap for gunship)"
 	# points: upgrade points ready to spend.
 	var points: int = Campaign.points()
 	# button: one of the two upgrades buttons.

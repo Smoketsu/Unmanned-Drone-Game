@@ -1,8 +1,8 @@
 class_name Projectile
 extends Node3D
 ## Anything the player shoots: gun rounds, homing missiles and falling bombs.
-## The scenes round.tscn, missile.tscn and bomb.tscn differ only in these numbers
-## and in what they look like.
+## The scenes round.tscn, missile.tscn, bomb.tscn and the gunship's shell_*.tscn
+## differ only in these numbers and in what they look like.
 
 ## Hit points removed by a direct hit.
 @export var damage: float = 10.0
@@ -20,6 +20,8 @@ extends Node3D
 @export var homing: float = 0.0
 ## Explosion radius in metres. 0 means only a direct hit does damage.
 @export var blast_radius: float = 0.0
+## Metres it flies before it can be seen, so one fired past the camera does not fill the view.
+@export var hide_distance: float = 2.0
 
 ## Physics layers it stops at: world (1) and enemies (4).
 const HIT_MASK: int = 1 | 4
@@ -31,8 +33,6 @@ const EDGE_DAMAGE: float = 0.3
 const FLASH_TIME: float = 0.09
 ## Seconds the fireball of an explosion takes to grow and fade.
 const FIREBALL_TIME: float = 0.35
-## Metres it flies before it can be seen, so a round fired past the camera does not fill the view.
-const HIDE_DISTANCE: float = 2.0
 ## Metres a missile flies before it smokes, for the same reason.
 const SMOKE_DISTANCE: float = 8.0
 
@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	if body or life <= 0.0:
 		_finish(space, body)
 		return
-	visible = flown > HIDE_DISTANCE
+	visible = flown > hide_distance
 	if trail and flown > SMOKE_DISTANCE:
 		trail.emitting = true
 	_face()
@@ -189,7 +189,7 @@ func _finish(space: PhysicsDirectSpaceState3D, body: Object) -> void:
 			hurt = true
 		Enemy.explode(get_parent(), centre, blast_radius / 3.0)
 		_fireball(centre)
-		Events.player_blast.emit(centre)
+		Events.player_blast.emit(centre, blast_radius)
 		_leave_trail()
 	elif body:
 		_flash()
