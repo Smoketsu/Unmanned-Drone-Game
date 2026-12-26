@@ -60,7 +60,11 @@ func _physics_process(delta: float) -> void:
 	elif step.timed_out():
 		Events.mission_ended.emit(false, step.timeout_reason)
 		return
-	if player and not zone.has_point(player.global_position):
+	# place: where the player counts as being; for a gunship, the ground it circles.
+	var place: Vector3 = Vector3.ZERO
+	if player:
+		place = player.post() if player is Player else player.global_position
+	if player and not zone.has_point(place):
 		outside += delta
 		if outside >= OUTSIDE_LIMIT:
 			Events.mission_ended.emit(false, "Signal lost outside the combat zone.")

@@ -20,21 +20,30 @@ const STICK_HOME: Vector2 = Vector2(150, -140)
 ## The stick's actions, all let go together.
 const STICK_ACTIONS: Array[StringName] = [
 	&"move_left", &"move_right", &"move_forward", &"move_back", &"boost"]
+## Values of a button's "in".
+const DRONE: int = 1
+const GUNSHIP: int = 2
+const BOTH: int = 3
 ## The buttons. action: input action. label: text on it. corner: screen corner it is
 ## measured from, 0 or 1 per axis. at: offset of its centre from there in pixels.
 ## radius: size in pixels. tap: true to send one event instead of holding the action.
+## in: where it shows, in the DRONE, in the GUNSHIP or in BOTH.
 const BUTTONS: Array[Dictionary] = [
-	{"action": &"fire", "label": "FIRE", "corner": Vector2(1, 1), "at": Vector2(-150, -110), "radius": 60.0, "tap": false},
-	{"action": &"move_up", "label": "UP", "corner": Vector2(1, 1), "at": Vector2(-50, -240), "radius": 36.0, "tap": false},
-	{"action": &"move_down", "label": "DOWN", "corner": Vector2(1, 1), "at": Vector2(-50, -152), "radius": 36.0, "tap": false},
-	{"action": &"reload", "label": "LOAD", "corner": Vector2(1, 1), "at": Vector2(-260, -60), "radius": 34.0, "tap": false},
-	{"action": &"bullet_time", "label": "SLOW", "corner": Vector2(1, 1), "at": Vector2(-262, -148), "radius": 34.0, "tap": false},
-	{"action": &"missile", "label": "MSL", "corner": Vector2(1, 1), "at": Vector2(-238, -230), "radius": 34.0, "tap": false},
-	{"action": &"bomb", "label": "BOMB", "corner": Vector2(1, 1), "at": Vector2(-142, -238), "radius": 34.0, "tap": false},
-	{"action": &"next_target", "label": "NEXT", "corner": Vector2(1, 1), "at": Vector2(-346, -104), "radius": 32.0, "tap": false},
+	{"action": &"fire", "label": "FIRE", "corner": Vector2(1, 1), "at": Vector2(-150, -110), "radius": 60.0, "tap": false, "in": BOTH},
+	{"action": &"move_up", "label": "UP", "corner": Vector2(1, 1), "at": Vector2(-50, -240), "radius": 36.0, "tap": false, "in": DRONE},
+	{"action": &"move_down", "label": "DOWN", "corner": Vector2(1, 1), "at": Vector2(-50, -152), "radius": 36.0, "tap": false, "in": DRONE},
+	{"action": &"reload", "label": "LOAD", "corner": Vector2(1, 1), "at": Vector2(-260, -60), "radius": 34.0, "tap": false, "in": BOTH},
+	{"action": &"bullet_time", "label": "SLOW", "corner": Vector2(1, 1), "at": Vector2(-262, -148), "radius": 34.0, "tap": false, "in": DRONE},
+	{"action": &"missile", "label": "MSL", "corner": Vector2(1, 1), "at": Vector2(-238, -230), "radius": 34.0, "tap": false, "in": DRONE},
+	{"action": &"bomb", "label": "BOMB", "corner": Vector2(1, 1), "at": Vector2(-142, -238), "radius": 34.0, "tap": false, "in": DRONE},
+	{"action": &"next_target", "label": "NEXT", "corner": Vector2(1, 1), "at": Vector2(-346, -104), "radius": 32.0, "tap": false, "in": DRONE},
+	{"action": &"gun_1", "label": "25 MM", "corner": Vector2(1, 1), "at": Vector2(-262, -148), "radius": 38.0, "tap": false, "in": GUNSHIP},
+	{"action": &"gun_2", "label": "40 MM", "corner": Vector2(1, 1), "at": Vector2(-190, -222), "radius": 38.0, "tap": false, "in": GUNSHIP},
+	{"action": &"gun_3", "label": "105 MM", "corner": Vector2(1, 1), "at": Vector2(-90, -236), "radius": 38.0, "tap": false, "in": GUNSHIP},
+	{"action": &"gunship", "label": "GUNSHIP", "corner": Vector2(0, 0), "at": Vector2(66, 184), "radius": 38.0, "tap": true, "in": BOTH},
 	# Kept away from the pause button, so a hurried thumb does not change the flight mode.
-	{"action": &"toggle_acro", "label": "MODE", "corner": Vector2(1, 0), "at": Vector2(-210, 42), "radius": 30.0, "tap": true},
-	{"action": &"pause", "label": "II", "corner": Vector2(1, 0), "at": Vector2(-46, 42), "radius": 30.0, "tap": true},
+	{"action": &"toggle_acro", "label": "MODE", "corner": Vector2(1, 0), "at": Vector2(-210, 42), "radius": 30.0, "tap": true, "in": DRONE},
+	{"action": &"pause", "label": "II", "corner": Vector2(1, 0), "at": Vector2(-46, 42), "radius": 30.0, "tap": true, "in": BOTH},
 ]
 
 ## True while the player uses a touchscreen rather than a mouse. ui.gd sets it;
@@ -47,6 +56,8 @@ var fingers: Dictionary[int, int] = {}
 ## Values in fingers for the stick and for aiming.
 const STICK: int = -1
 const LOOK: int = -2
+## Where the player is: DRONE or GUNSHIP.
+var place: int = DRONE
 ## Centre of the stick while a thumb is on it.
 var stick_centre: Vector2 = Vector2.ZERO
 ## Thumb position relative to stick_centre, in pixels.
@@ -56,6 +67,17 @@ var stick_offset: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
+	# on: true when the player takes the gunship's cannons.
+	Events.gunship_changed.connect(func(on: bool) -> void:
+		# A held button may be gone in the new layout.
+		_release_all()
+		place = GUNSHIP if on else DRONE)
+
+
+## button: an entry of BUTTONS. Returns whether it can be used now.
+func _shows(button: Dictionary) -> bool:
+	# The ability behind a button may not be in the game yet.
+	return button["in"] & place != 0 and InputMap.has_action(button["action"])
 
 
 ## Only flying uses raw touches; the menus need touches turned into mouse clicks.
@@ -103,8 +125,7 @@ func _press(finger: int, at: Vector2) -> void:
 	_release(finger)
 	# i: button number.
 	for i in BUTTONS.size():
-		# The ability behind a button may not be in the game yet.
-		if not InputMap.has_action(BUTTONS[i]["action"]):
+		if not _shows(BUTTONS[i]):
 			continue
 		if at.distance_to(_spot(BUTTONS[i])) <= BUTTONS[i]["radius"] * TOUCH_SLACK:
 			fingers[finger] = i
@@ -219,7 +240,7 @@ func _draw() -> void:
 	_text(centre + Vector2(0, -STICK_RADIUS - 12), "BOOST", 0.9 if boosting else 0.5)
 	# i: button number.
 	for i in BUTTONS.size():
-		if not InputMap.has_action(BUTTONS[i]["action"]):
+		if not _shows(BUTTONS[i]):
 			continue
 		# at: the button's centre.
 		var at: Vector2 = _spot(BUTTONS[i])
@@ -227,7 +248,7 @@ func _draw() -> void:
 		var down: bool = fingers.values().has(i)
 		draw_circle(at, BUTTONS[i]["radius"], Color(CYAN, 0.45 if down else 0.12))
 		draw_arc(at, BUTTONS[i]["radius"], 0.0, TAU, 40, Color(CYAN, 0.7), 2.0, true)
-		_text(at, BUTTONS[i]["label"], 1.0)
+		_text(at, "DRONE" if BUTTONS[i]["action"] == &"gunship" and place == GUNSHIP else BUTTONS[i]["label"], 1.0)
 
 
 ## at: middle of the text. text: what to write. alpha: opacity, 0 to 1.

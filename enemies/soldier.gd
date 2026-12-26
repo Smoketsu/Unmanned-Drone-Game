@@ -48,7 +48,8 @@ func _ready() -> void:
 
 ## delta: seconds since the last physics step.
 func _move(delta: float) -> void:
-	if player_distance > SLEEP_DISTANCE and not is_alert() and is_on_floor():
+	# From the gunship everyone is far away but in plain view, so nobody sleeps then.
+	if player_distance > SLEEP_DISTANCE and not player_is_high() and not is_alert() and is_on_floor():
 		if animations:
 			animations.pause()
 		return

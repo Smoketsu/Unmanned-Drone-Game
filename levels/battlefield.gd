@@ -204,4 +204,6 @@ func _add_box_mesh() -> void:
 	# view: draws the MultiMesh.
 	var view: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	view.multimesh = boxes
+	# The gunship finds the material through this group, to dim the lamps.
+	view.add_to_group("battlefield_boxes")
 	add_child(view)

@@ -19,6 +19,9 @@ func _init(tall: float, zone: float) -> void:
 	var rod: MeshInstance3D = MeshInstance3D.new()
 	rod.mesh = column
 	rod.position.y = tall * 0.5
+	# The gunship's thermal camera leaves this layer out; the HUD still marks the place.
+	rod.layers = Gunship.BEACON_LAYER
+	layers = Gunship.BEACON_LAYER
 	add_child(rod)
 	if zone > 0.0:
 		# bubble: see-through sphere around the zone.

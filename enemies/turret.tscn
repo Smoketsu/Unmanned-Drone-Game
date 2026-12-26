@@ -53,6 +53,7 @@ turn_speed = 1.8
 damage = 4.0
 shot_speed = 130.0
 burst_size = 8
+anti_air = true
 burst_interval = 0.1
 burst_pause = 2.0
 windup = 0.6

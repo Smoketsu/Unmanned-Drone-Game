@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://weapons/projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="tracer"]
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="streak"]
+material = SubResource("tracer")
+size = Vector3(0.4, 0.4, 5)
+
+[node name="Shell40" type="Node3D"]
+script = ExtResource("1")
+damage = 110.0
+hit_radius = 1.0
+life = 5.0
+hide_distance = 45.0
+blast_radius = 6.5
+
+[node name="Streak" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("streak")

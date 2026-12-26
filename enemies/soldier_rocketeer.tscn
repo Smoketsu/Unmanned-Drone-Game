@@ -10,6 +10,7 @@ fire_range = 100.0
 damage = 35.0
 shot_speed = 38.0
 burst_size = 1
+anti_air = true
 burst_pause = 5.0
 windup = 1.0
 spread_degrees = 1.0

@@ -183,12 +183,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# centre: the middle of the screen, where the pilot looks. Shots go there only without a lock.
 	var centre: Vector2 = size / 2.0
-	# gap: distance from the centre to the crosshair ticks.
-	var gap: float = 8.0 + recoil * 8.0
-	draw_circle(centre, 2.0, CYAN)
-	# side: one of the four crosshair directions.
-	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		draw_line(centre + side * gap, centre + side * (gap + 10.0), CYAN, 2.0)
+	# gunship: true at the gunship's cannons, which have their own sight in gunship_hud.gd.
+	var gunship: bool = $Gunship.visible
+	if not gunship:
+		# gap: distance from the centre to the crosshair ticks.
+		var gap: float = 8.0 + recoil * 8.0
+		draw_circle(centre, 2.0, CYAN)
+		# side: one of the four crosshair directions.
+		for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			draw_line(centre + side * gap, centre + side * (gap + 10.0), CYAN, 2.0)
 	if hit_left > 0.0:
 		# corner: one of the four diagonals of the hit marker.
 		for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
@@ -198,13 +201,14 @@ func _draw() -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	_draw_horizon(camera)
+	if not gunship:
+		_draw_horizon(camera)
 	# marker: one place the current objective points at.
 	for marker: Node3D in get_tree().get_nodes_in_group("objective_markers"):
 		_draw_marker(camera, marker.global_position, AMBER, _draw_diamond)
 	if is_instance_valid(lock) and lock.is_in_group("enemies"):
 		_draw_marker(camera, Targeting.aim_point(lock), RED, _draw_brackets)
-	if bomb_ready:
+	if bomb_ready and not gunship:
 		# launcher: the drone's bomb rack.
 		for launcher: Launcher in get_tree().get_nodes_in_group("bomb_sights"):
 			_draw_bomb_sight(camera, launcher.impact_point())

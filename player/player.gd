@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Assisted mode (default): the mouse aims, WASD moves, and the drone holds its
 ## height by itself. Acro mode: FPV rules. Thrust only pushes along the drone's own
 ## up direction and gravity is on. Neither mode can turn the drone upside down.
+##
+## The player can also leave the drone for the cannons of a gunship: player/gunship.gd.
 
 ## Sent once, when the hull reaches zero.
 signal died
@@ -87,6 +89,8 @@ var flight_time: float = 0.0
 
 ## The pilot's view. The gun hangs under it.
 @onready var camera: Camera3D = $Camera
+## The gunship above the battlefield, and whether the player is at its cannons.
+@onready var gunship: Gunship = $Gunship
 
 
 func _ready() -> void:
@@ -98,9 +102,13 @@ func _ready() -> void:
 
 ## Sends the starting values once the HUD knows a mission is running.
 func _on_mission_started(_title: String) -> void:
+	# A restart sends this while the old drone, already out of the game, still waits to be freed.
+	if not is_inside_tree():
+		return
 	Events.player_health_changed.emit(health, max_health)
 	Events.flight_mode_changed.emit(acro)
 	Events.jamming_changed.emit(jamming)
+	gunship.switch(Gunship.preferred)
 
 
 func _on_mission_ended(_success: bool, _reason: String) -> void:
@@ -111,19 +119,24 @@ func _on_mission_ended(_success: bool, _reason: String) -> void:
 func take_damage(amount: float) -> void:
 	if not active or amount <= 0.0:
 		return
+	if gunship.on:
+		amount *= Gunship.ARMOUR
 	health = maxf(health - amount, 0.0)
 	unhurt_time = 0.0
 	Events.player_health_changed.emit(health, max_health)
 	if health == 0.0:
 		died.emit()
-		Events.mission_ended.emit(false, "Drone destroyed.")
+		Events.mission_ended.emit(false, "Gunship shot down." if gunship.on else "Drone destroyed.")
 
 
 ## event: any input not used by the UI.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		mouse_step += event.relative.limit_length(MAX_MOUSE_STEP)
-	elif event.is_action_pressed("toggle_acro") and active:
+	elif event.is_action_pressed("gunship") and active:
+		Gunship.preferred = not gunship.on
+		gunship.switch(Gunship.preferred)
+	elif event.is_action_pressed("toggle_acro") and active and not gunship.on:
 		acro = not acro
 		Events.flight_mode_changed.emit(acro)
 
@@ -157,6 +170,9 @@ func _physics_process(delta: float) -> void:
 	look *= 1.0 - 0.4 * jamming
 	look += Vector2(sin(flight_time * 2.3), sin(flight_time * 3.1)) * JAM_TWIST * jamming * delta
 
+	if gunship.on:
+		gunship.fly(look, stick, boosting, delta)
+		return
 	if acro and active:
 		_fly_acro(look, stick, boosting, delta)
 	else:
@@ -204,6 +220,17 @@ func _fly_acro(look: Vector2, stick: Vector3, boosting: bool, delta: float) -> v
 	velocity *= exp(-acro_drag * delta)
 
 
+## Where missions take the player to be, in world space.
+func post() -> Vector3:
+	return gunship.centre + Vector3.UP * Gunship.POST_HEIGHT if gunship.on else global_position
+
+
+## True when the drone is within a distance of a place, or the gunship is over it.
+## at: the place, in world space. radius: that distance in metres.
+func is_near(at: Vector3, radius: float) -> bool:
+	return gunship.is_over(at, radius) if gunship.on else global_position.distance_to(at) <= radius
+
+
 ## Moves the drone, then bounces and damages it on hard contact.
 func _move_and_crash() -> void:
 	# before: velocity going into the step; move_and_slide removes the part into the wall.
@@ -235,6 +262,9 @@ func _update_jamming() -> void:
 	var strength: float = 0.0
 	# jammer: one jammer in the level.
 	for jammer in get_tree().get_nodes_in_group("jammers"):
+		# Jammers point at low flyers; the gunship is out of their reach.
+		if gunship.on:
+			break
 		strength = maxf(strength, jammer.jam_strength_at(global_position))
 	strength = clampf(strength, 0.0, 1.0)
 	if not is_equal_approx(strength, jamming):

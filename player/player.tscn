@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://weapons/gun.tscn" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://weapons/launcher.gd" id="5"]
 [ext_resource type="PackedScene" path="res://weapons/missile.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://weapons/bomb.tscn" id="7"]
+[ext_resource type="Script" path="res://player/gunship.gd" id="8"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.4
@@ -34,6 +35,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, -0.34, -0.7)
 
 [node name="BulletTime" type="Node" parent="."]
 script = ExtResource("3")
+
+[node name="Gunship" type="Node" parent="."]
+script = ExtResource("8")
 
 [node name="Missiles" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, -0.35, -0.5)
